@@ -34,6 +34,11 @@
         </dependencies>
     </dependencyManagement>
 
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-data-mongodb</artifactId>
+    </dependency>
+
     <modules>
         <module>jobofferservice</module>
     </modules>

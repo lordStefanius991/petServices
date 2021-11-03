@@ -1,0 +1,11 @@
+package it.nesea.joboffer.jobofferservice.service;
+
+public interface JobService {
+
+    /**
+     * questo metodo richiede in entrata un oggetto JobData e salva nel db una documento Job
+     */
+    default void insertJob(JobData jobData) {
+
+    }
+}

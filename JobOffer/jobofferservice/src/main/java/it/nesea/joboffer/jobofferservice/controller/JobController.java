@@ -7,12 +7,18 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
+import it.nesea.joboffer.jobofferservice.controller.response.InsertJobResponse;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import javax.validation.Valid;
 
 @Tag(name = "Gestione Job API")
 public interface JobController {
@@ -26,5 +32,17 @@ public interface JobController {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
     @GetMapping(value = "/sayhello", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<BaseResponse> sayhello(@RequestParam(value = "name") String name);
+
+    @Operation(summary = "${insertjob.summary}", description = "${insertjob.description}", security = @SecurityRequirement(name = "bearerAuth"))
+    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = InsertJobResponse.class)) }),
+            @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
+    @PostMapping(value = "/insert", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<InsertJobResponse> insertJob(@RequestBody @Valid InsertJobRequest insertJobRequest);
 
 }
