@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
@@ -33,7 +32,7 @@ public interface JobController {
     @GetMapping(value = "/sayhello", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<BaseResponse> sayhello(@RequestParam(value = "name") String name);
 
-    @Operation(summary = "${insertjob.summary}", description = "${insertjob.description}", security = @SecurityRequirement(name = "bearerAuth"))
+    @Operation(summary = "${insertjob.summary}", description = "${insertjob.description}")
     @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
             @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = InsertJobResponse.class)) }),
             @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
