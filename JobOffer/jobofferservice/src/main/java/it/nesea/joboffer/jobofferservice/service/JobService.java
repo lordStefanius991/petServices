@@ -5,7 +5,8 @@ public interface JobService {
     /**
      * questo metodo richiede in entrata un oggetto JobData e salva nel db una documento Job
      */
-    default void insertJob(JobData jobData) {
+    void insertJob(JobData jobData);
 
-    }
+    JobListBO getAllJob(Integer page, Integer limit);
+
 }

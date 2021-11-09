@@ -10,7 +10,7 @@ import javax.validation.Valid;
 @Getter
 @Setter
 @ToString
-public class InsertJobRequest {
+public class InsertJobRequest extends BaseRequest{
 
     @Valid
     private JobData jobData;

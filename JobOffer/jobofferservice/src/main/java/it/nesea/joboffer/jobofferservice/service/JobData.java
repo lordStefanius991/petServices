@@ -1,6 +1,9 @@
 package it.nesea.joboffer.jobofferservice.service;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import it.nesea.joboffer.jobofferservice.database.model.Cliente;
+import it.nesea.joboffer.jobofferservice.database.model.Modalita;
+import it.nesea.joboffer.jobofferservice.database.model.Seniority;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -28,7 +31,7 @@ public class JobData {
     private LocalDate fineAttivita;
 
     @NotNull(message = "cliente.notnull")
-    private String cliente;
+    private Cliente cliente;
 
     @NotNull(message = "pm.notnull")
     private String pm;
@@ -37,7 +40,7 @@ public class JobData {
     @NotNull(message = "risorserichieste.notnull")
     private Integer risorseRichieste;
     private Integer anniEsperienza;
-    private String seniority;
+    private Seniority seniority;
 
     @NotNull(message = "figuraprofessionale.notnull")
     private String figuraProfessionale;
@@ -51,7 +54,7 @@ public class JobData {
     @NotNull(message = "localita.notnull")
     private String localita;
 
-    private String modalita;
+    private Modalita modalita;
     private Integer tariffaRichiesta;
     private String note;
 
