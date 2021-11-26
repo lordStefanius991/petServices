@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaJobRequest;
+import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.InsertJobResponse;
@@ -57,4 +58,17 @@ public interface JobController {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
     @PostMapping(value = "/listajob", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaJobResponse> getAllJob(@RequestBody @Valid ListaJobRequest listaJobRequest);
+
+    @Operation(summary = "${listajobopen.summary}", description = "${listajobopen.description}")
+    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ListaJobResponse.class)) }),
+            @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
+    @PostMapping(value = "/listastatojob", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaJobResponse> getAllJobOpen(@RequestBody @Valid ListaStatoJobRequest listaStatoJobRequest);
+
 }

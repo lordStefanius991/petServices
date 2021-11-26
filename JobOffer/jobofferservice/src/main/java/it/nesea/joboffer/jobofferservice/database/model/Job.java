@@ -1,11 +1,14 @@
 package it.nesea.joboffer.jobofferservice.database.model;
 
 import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @ToString
 @Getter
@@ -15,10 +18,10 @@ import java.time.LocalDate;
 @Document(collection = "job")
 public class Job {
 
-   // @Id
-   // private String id;
-   // @Indexed(unique = true)
-   // private String jobId;
+    @Id
+    private String id;
+    @Indexed(unique = true)
+    private String jobId;
     @Field("apertura")
     private LocalDate apertura;
     @Field("scadenza")
@@ -39,27 +42,10 @@ public class Job {
     private Integer risorseRichieste;
     @Field("esperienza")
     private Integer anniEsperienza;
-    @Field("seniority")
     private Seniority seniority;
-    @Field("figura")
-    private String figuraProfessionale;
-    @Field("knowHow")
-    private String knowHow;
-    @Field("mustHave")
-    private String mustHave;
-    @Field("betterToHave")
-    private String betterToHave;
-    @Field("lingue")
-    private String lingue;
-    @Field("localita")
-    private String localita;
-    @Field("modalita")
-    private Modalita modalita;
-    @Field("tariffa")
-    private Integer tariffaRichiesta;
-    @Field("note")
+    private Set<FiguraProfessionale> listaFigureProfessionali;
+
     private String note;
-    @Field("stato")
     private String stato;
 
 }

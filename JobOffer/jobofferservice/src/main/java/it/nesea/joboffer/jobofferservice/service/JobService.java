@@ -8,5 +8,6 @@ public interface JobService {
     void insertJob(JobData jobData);
 
     JobListBO getAllJob(Integer page, Integer limit);
+    JobListBO getStatoJob(String stato, Integer page, Integer limit);
 
 }

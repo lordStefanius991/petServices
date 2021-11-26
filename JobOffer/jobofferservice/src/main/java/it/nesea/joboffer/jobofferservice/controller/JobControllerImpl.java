@@ -2,6 +2,7 @@ package it.nesea.joboffer.jobofferservice.controller;
 
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaJobRequest;
+import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.InsertJobResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.ListaJobResponse;
@@ -43,6 +44,14 @@ public class JobControllerImpl implements JobController{
     public ResponseEntity<ListaJobResponse> getAllJob(ListaJobRequest listaJobRequest) {
         ListaJobResponse response = new ListaJobResponse();
         response.setJobListBO(jobService.getAllJob(listaJobRequest.getPage(), listaJobRequest.getLimit()));
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<ListaJobResponse> getAllJobOpen(ListaStatoJobRequest listaStatoJobRequest) {
+        ListaJobResponse response = new ListaJobResponse();
+        response.setJobListBO(jobService.getStatoJob(listaStatoJobRequest.getStato(), listaStatoJobRequest.getPage(), listaStatoJobRequest.getLimit()));
         response.setMessage("OK");
         return ResponseEntity.ok(response);
     }

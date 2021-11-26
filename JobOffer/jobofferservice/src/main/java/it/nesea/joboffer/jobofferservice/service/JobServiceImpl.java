@@ -22,17 +22,20 @@ import java.util.stream.Collectors;
 public class JobServiceImpl implements JobService {
 
     JobRepository jobRepository;
+    JobMapper jobMapper;
 
     @Override
     public void insertJob(JobData jobData) {
 
-        log.debug("<<<<<<<<<< SONO NEL SERVICE E CREO JOB OFFER >>>>>>>>>>>>");
-        if (jobData.getSeniority() == null && jobData.getAnniEsperienza() == null) {
-            log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
-        }
+        // ERA IL METODO DI CONTROLLO DI UN CAMPO OBBLIGATOIO ALTERNATIVO
+        // PRIMA CHE QUEI CAMPI FOSSERO DENTRO UNA LISTA DI FIGURAPROFESSIONALE
+//        log.debug("<<<<<<<<<< SONO NEL SERVICE E CREO JOB OFFER >>>>>>>>>>>>");
+//        if (jobData.getSeniority() == null && jobData.getAnniEsperienza() == null) {
+//            log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
+//        }
 
         Job newjob = new Job();
-        //newjob.setId("1");
+        newjob.setJobId(jobData.getJobId());
         newjob.setApertura(LocalDate.now());
         newjob.setScadenza(jobData.getScadenza());
         newjob.setPriorita(jobData.getPriorita());
@@ -42,16 +45,7 @@ public class JobServiceImpl implements JobService {
         newjob.setPm(jobData.getPm());
         newjob.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
         newjob.setRisorseRichieste(jobData.getRisorseRichieste());
-        newjob.setAnniEsperienza(jobData.getAnniEsperienza());
-        newjob.setSeniority(jobData.getSeniority());
-        newjob.setFiguraProfessionale(jobData.getFiguraProfessionale());
-        newjob.setKnowHow(jobData.getKnowHow());
-        newjob.setMustHave(jobData.getMustHave());
-        newjob.setBetterToHave(jobData.getBetterToHave());
-        newjob.setLingue(jobData.getLingue());
-        newjob.setLocalita(jobData.getLocalita());
-        newjob.setModalita(jobData.getModalita());
-        newjob.setTariffaRichiesta(jobData.getTariffaRichiesta());
+        newjob.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
         newjob.setNote(jobData.getNote());
         newjob.setStato("A");
 
@@ -66,15 +60,31 @@ public class JobServiceImpl implements JobService {
         JobListBO jobListBO = new JobListBO();
         Pageable p = PageRequest.of(page - 1, limit, Sort.by(Sort.Order.asc("apertura")));
         Page<Job> jobPage = jobRepository.findAll(p);
-        for (Job job: jobPage
-             ) {
-            log.debug("Recupero la lista dei job" + job.toString());
-        }
 
-        jobDTOList  = jobPage.get().map(JobMapper.mapper::toDto)
+        jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
 
         jobListBO.setListDTO(jobDTOList);
+
+        jobListBO.setTotalElements(jobPage.getTotalElements());
+        jobListBO.setTotalPages(jobPage.getTotalPages());
+        return jobListBO;
+    }
+
+
+    @Override
+    public JobListBO getStatoJob(String stato, Integer page, Integer limit) {
+        log.debug("Recupero la lista dei job aperti o chiusi");
+        List<JobDTO> jobDTOList;
+        JobListBO jobListBO = new JobListBO();
+        Pageable p = PageRequest.of(page - 1, limit, Sort.by(Sort.Order.asc("apertura")));
+        Page<Job> jobPage = jobRepository.findByStato(stato, p);
+
+        jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
+                .collect(Collectors.toList());
+
+        jobListBO.setListDTO(jobDTOList);
+
         jobListBO.setTotalElements(jobPage.getTotalElements());
         jobListBO.setTotalPages(jobPage.getTotalPages());
         return jobListBO;
