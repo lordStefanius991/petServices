@@ -1,3 +1,9 @@
+app.version: '@project.version@'
+
+server:
+  servlet:
+    context-path: /@project.artifactId@
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
@@ -5,3 +11,52 @@ springdoc:
     groups-order: DESC
     operationsSorter: method
     disable-swagger-default-url: true
+
+spring:
+  config:
+    activate:
+      on-profile: local
+  output.ansi.enabled: always
+  main.banner-mode: LOG
+
+  data:
+    mongodb:
+      authentication-database: admin
+      auto-index-creation: true
+      database: job_offer
+      username: jooobs
+      password: 0ff333333r
+      port: 23717
+      host: jobofferdev.nsaitalia.eu
+
+logging:
+  config: file:${CONF_PATH}/logback-spring.xml
+
+main:
+  configuration:
+    file: ${CONF_PATH}/jobofferservice.properties
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  output.ansi.enabled: always
+  main.banner-mode: LOG
+
+  data:
+    mongodb:
+      authentication-database: admin
+      auto-index-creation: true
+      database: ${MONGODB_DATABASE}
+      username: ${MONGODB_ADMIN}
+      password: ${MONGODB_PASSWORD}
+      port: ${MONGODB_SERVICE_PORT}
+      host: ${MONGODB_SERVICE}
+
+logging:
+  config: file:${CONF_PATH}/logback-spring.xml
+
+main:
+  configuration:
+    file: ${CONF_PATH}/jobofferservice.properties

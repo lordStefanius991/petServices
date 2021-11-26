@@ -98,9 +98,12 @@
 
     <profiles>
         <profile>
+            <id>local</id>
+        </profile>
+        <profile>
             <id>dev</id>
             <properties>
-                <dris.profile>dev</dris.profile>
+                <joboffer.profile>dev</joboffer.profile>
             </properties>
 
         </profile>
@@ -108,7 +111,7 @@
         <profile>
             <id>coll</id>
             <properties>
-                <dris.profile>coll</dris.profile>
+                <joboffer.profile>coll</joboffer.profile>
             </properties>
         </profile>
     </profiles>

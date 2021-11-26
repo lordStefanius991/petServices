@@ -9,9 +9,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 @Getter
 @Setter
-@Document(collection = "cliente")
 @AllArgsConstructor
 @NoArgsConstructor
+@Document(collection = "cliente")
 public class Cliente {
 
     @Id

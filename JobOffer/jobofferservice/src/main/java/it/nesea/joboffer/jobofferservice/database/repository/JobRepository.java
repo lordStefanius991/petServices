@@ -1,4 +1,4 @@
-package it.nesea.joboffer.jobofferservice.repository;
+package it.nesea.joboffer.jobofferservice.database.repository;
 
 import it.nesea.joboffer.jobofferservice.database.model.Job;
 import org.springframework.data.domain.Page;

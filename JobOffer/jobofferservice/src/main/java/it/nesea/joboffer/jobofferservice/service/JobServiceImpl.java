@@ -1,7 +1,8 @@
 package it.nesea.joboffer.jobofferservice.service;
 
 import it.nesea.joboffer.jobofferservice.database.model.Job;
-import it.nesea.joboffer.jobofferservice.repository.JobRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
 import lombok.AllArgsConstructor;
@@ -21,8 +22,9 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class JobServiceImpl implements JobService {
 
-    JobRepository jobRepository;
-    JobMapper jobMapper;
+    private JobRepository jobRepository;
+    private JobMapper jobMapper;
+    private ClienteRepository clienteRepository;
 
     @Override
     public void insertJob(JobData jobData) {

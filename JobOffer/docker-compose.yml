@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+
+  db:
+    container_name: mongo_joboffer
+    image: mongo
+    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=jooobs
+      - MONGO_INITDB_ROOT_PASSWORD=0ff333333r
+      - MONGO_INITDB_DATABASE=job_offer
+    ports:
+      - "23717:27017"
+    volumes:
+      - joboffer_db:/data/db
+    networks:
+      - joboffer_net
+
+volumes:
+  joboffer_db:
+
+networks:
+  joboffer_net:
+    name: joboffer_net
+    driver: bridge
