@@ -2,7 +2,7 @@
 <configuration scan="true" scanPeriod="30 seconds">
 
 	<property name="app.name" value="jobofferservice" />
-    <property name="path.log" value="/opt/jobofferservice/log/" />
+    <property name="path.log" value="/opt/joboffer/log/" />
 
     <appender name="APPLICATION_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${path.log}${app.name}.log</file>

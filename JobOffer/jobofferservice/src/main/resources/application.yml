@@ -13,6 +13,12 @@ springdoc:
     disable-swagger-default-url: true
 
 spring:
+  application:
+    name: jobofferservice
+  profiles:
+    active: ${SPRING_PROFILE}
+---
+spring:
   config:
     activate:
       on-profile: local
@@ -55,8 +61,8 @@ spring:
       host: ${MONGODB_SERVICE}
 
 logging:
-  config: file:${CONF_PATH}/logback-spring.xml
+  config: file:/opt/joboffer/conf/logback-spring.xml
 
 main:
   configuration:
-    file: ${CONF_PATH}/jobofferservice.properties
+    file: /opt/joboffer/conf/jobofferservice.properties
