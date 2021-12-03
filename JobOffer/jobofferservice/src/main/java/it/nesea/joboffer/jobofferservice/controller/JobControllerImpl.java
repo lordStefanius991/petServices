@@ -5,6 +5,7 @@ import it.nesea.joboffer.jobofferservice.controller.request.ListaJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.InsertJobResponse;
+import it.nesea.joboffer.jobofferservice.controller.response.ListaClientiResponse;
 import it.nesea.joboffer.jobofferservice.controller.response.ListaJobResponse;
 import it.nesea.joboffer.jobofferservice.service.JobService;
 import lombok.AllArgsConstructor;
@@ -53,6 +54,13 @@ public class JobControllerImpl implements JobController{
         ListaJobResponse response = new ListaJobResponse();
         response.setJobListBO(jobService.getStatoJob(listaStatoJobRequest.getStato(), listaStatoJobRequest.getPage(), listaStatoJobRequest.getLimit()));
         response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<ListaClientiResponse> getAllClienti() {
+        ListaClientiResponse response = new ListaClientiResponse();
+        response.setListaClienti(jobService.getAllClienti());
         return ResponseEntity.ok(response);
     }
 

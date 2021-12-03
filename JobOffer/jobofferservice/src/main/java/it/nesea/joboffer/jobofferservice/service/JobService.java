@@ -1,5 +1,9 @@
 package it.nesea.joboffer.jobofferservice.service;
 
+import it.nesea.joboffer.jobofferservice.database.model.Cliente;
+
+import java.util.List;
+
 public interface JobService {
 
     /**
@@ -9,5 +13,6 @@ public interface JobService {
 
     JobListBO getAllJob(Integer page, Integer limit);
     JobListBO getStatoJob(String stato, Integer page, Integer limit);
+    List<Cliente> getAllClienti();
 
 }

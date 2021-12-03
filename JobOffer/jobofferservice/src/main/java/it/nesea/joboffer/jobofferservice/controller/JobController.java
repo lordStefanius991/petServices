@@ -9,10 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.response.BaseResponse;
-import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
-import it.nesea.joboffer.jobofferservice.controller.response.InsertJobResponse;
-import it.nesea.joboffer.jobofferservice.controller.response.ListaJobResponse;
+import it.nesea.joboffer.jobofferservice.controller.response.*;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -71,4 +68,15 @@ public interface JobController {
     @PostMapping(value = "/listastatojob", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaJobResponse> getAllJobOpen(@RequestBody @Valid ListaStatoJobRequest listaStatoJobRequest);
 
+    @Operation(summary = "${listaclienti.summary}", description = "${listaclienti.description}")
+    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ListaClientiResponse.class)) }),
+            @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
+    @PostMapping(value = "/listaclienti", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaClientiResponse> getAllClienti();
 }

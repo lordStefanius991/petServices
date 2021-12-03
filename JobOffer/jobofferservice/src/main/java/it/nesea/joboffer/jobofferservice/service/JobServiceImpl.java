@@ -1,5 +1,7 @@
 package it.nesea.joboffer.jobofferservice.service;
 
+import it.nesea.joboffer.jobofferservice.database.model.Cliente;
+import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import it.nesea.joboffer.jobofferservice.database.model.Job;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
@@ -35,6 +37,12 @@ public class JobServiceImpl implements JobService {
 //        if (jobData.getSeniority() == null && jobData.getAnniEsperienza() == null) {
 //            log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
 //        }
+        List<FiguraProfessionale> listaFig = jobData.getListaFigureProfessionali().stream().collect(Collectors.toList());
+        listaFig.forEach(f -> {
+            if(f.getSeniority() == null && f.getAnniEsperienza() == null) {
+                log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
+            }
+        });
 
         Job newjob = new Job();
         newjob.setJobId(jobData.getJobId());
@@ -43,7 +51,12 @@ public class JobServiceImpl implements JobService {
         newjob.setPriorita(jobData.getPriorita());
         newjob.setInizioAttivita(jobData.getInizioAttivita());
         newjob.setFineAttivita(jobData.getFineAttivita());
-        newjob.setCliente(jobData.getCliente());
+        if (clienteRepository.findByNome(jobData.getCliente().getNome()).isPresent()) {
+            newjob.setCliente(jobData.getCliente());
+        } else {
+            clienteRepository.insert(jobData.getCliente());
+            newjob.setCliente(jobData.getCliente());
+        }
         newjob.setPm(jobData.getPm());
         newjob.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
         newjob.setRisorseRichieste(jobData.getRisorseRichieste());
@@ -90,5 +103,11 @@ public class JobServiceImpl implements JobService {
         jobListBO.setTotalElements(jobPage.getTotalElements());
         jobListBO.setTotalPages(jobPage.getTotalPages());
         return jobListBO;
+    }
+
+    @Override
+    public List<Cliente> getAllClienti() {
+        List<Cliente> listaClienti = clienteRepository.findAll();
+        return listaClienti;
     }
 }
