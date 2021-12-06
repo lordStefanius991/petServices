@@ -30,4 +30,6 @@ public class JobDTO {
     private String note;
     private String stato;
 
+    private LocalDate dataModifica;
+
 }

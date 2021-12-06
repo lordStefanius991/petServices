@@ -16,9 +16,6 @@ import java.util.Set;
 @ToString
 public class JobData {
 
-
-    private String jobId;
-
 //    @JsonFormat(pattern = "dd/MM/yyyy")
     @Future
     private LocalDate scadenza;
@@ -45,6 +42,5 @@ public class JobData {
     private Set<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;
-    private String stato;
 
 }

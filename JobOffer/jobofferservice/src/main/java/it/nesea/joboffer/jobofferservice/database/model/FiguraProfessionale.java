@@ -12,6 +12,7 @@ import java.util.Set;
 @AllArgsConstructor
 public class FiguraProfessionale {
 
+    private Integer figuraId;
     private String figura;
     private Integer anniEsperienza;
     private Seniority seniority;
@@ -27,5 +28,8 @@ public class FiguraProfessionale {
 
     private Modalita modalita;
     private Integer tariffaRichiesta;
+
+    private Set<RisorsaPresentata> risorsaPresentata;
+    private String validata;
 
 }

@@ -5,8 +5,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
+import java.util.Optional;
+
 public interface JobRepository extends MongoRepository<Job, String> {
 
     Page<Job> findByStato(String stato, Pageable pageable);
+
+    Optional<Job> findByJobId(String s);
 
 }

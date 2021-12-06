@@ -3,6 +3,7 @@ package it.nesea.joboffer.jobofferservice.service;
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
 import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import it.nesea.joboffer.jobofferservice.database.model.Job;
+import it.nesea.joboffer.jobofferservice.database.model.RisorsaPresentata;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -31,12 +33,6 @@ public class JobServiceImpl implements JobService {
     @Override
     public void insertJob(JobData jobData) {
 
-        // ERA IL METODO DI CONTROLLO DI UN CAMPO OBBLIGATOIO ALTERNATIVO
-        // PRIMA CHE QUEI CAMPI FOSSERO DENTRO UNA LISTA DI FIGURAPROFESSIONALE
-//        log.debug("<<<<<<<<<< SONO NEL SERVICE E CREO JOB OFFER >>>>>>>>>>>>");
-//        if (jobData.getSeniority() == null && jobData.getAnniEsperienza() == null) {
-//            log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
-//        }
         List<FiguraProfessionale> listaFig = jobData.getListaFigureProfessionali().stream().collect(Collectors.toList());
         listaFig.forEach(f -> {
             if(f.getSeniority() == null && f.getAnniEsperienza() == null) {
@@ -45,7 +41,8 @@ public class JobServiceImpl implements JobService {
         });
 
         Job newjob = new Job();
-        newjob.setJobId(jobData.getJobId());
+
+        newjob.setJobId(Integer.toString(jobRepository.findAll().size()));
         newjob.setApertura(LocalDate.now());
         newjob.setScadenza(jobData.getScadenza());
         newjob.setPriorita(jobData.getPriorita());
@@ -109,5 +106,22 @@ public class JobServiceImpl implements JobService {
     public List<Cliente> getAllClienti() {
         List<Cliente> listaClienti = clienteRepository.findAll();
         return listaClienti;
+    }
+
+    @Override
+    public void modificaPresentaRisorse(String jobId, Integer figuraId, String nome, String cognome, Integer costo) {
+        Optional<Job> jobOtp = jobRepository.findByJobId(jobId);
+        if(!jobOtp.isPresent()) {
+            log.debug(" ERRORE JOB NON PRESENTE");
+        }
+        Job job = jobOtp.get();
+        List<FiguraProfessionale> figureProf = job.getListaFigureProfessionali().stream().collect(Collectors.toList());
+        figureProf.forEach(f -> {
+            if(f.getFiguraId().equals(figuraId)) {
+                RisorsaPresentata rp = new RisorsaPresentata(nome, cognome, costo, "N");
+                f.getRisorsaPresentata().add(rp);
+            }
+        });
+        jobRepository.save(job);
     }
 }

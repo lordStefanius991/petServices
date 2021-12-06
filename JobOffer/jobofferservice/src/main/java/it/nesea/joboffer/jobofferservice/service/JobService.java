@@ -14,5 +14,6 @@ public interface JobService {
     JobListBO getAllJob(Integer page, Integer limit);
     JobListBO getStatoJob(String stato, Integer page, Integer limit);
     List<Cliente> getAllClienti();
+    void modificaPresentaRisorse(String jobId, Integer figuraId, String nome, String cognome, Integer costo);
 
 }
