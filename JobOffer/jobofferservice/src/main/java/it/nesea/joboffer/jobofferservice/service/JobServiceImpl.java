@@ -143,7 +143,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         if(!jobOpt.isPresent()) {
             validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
         } else {
-            jobRepository.deleteByJobId(jobId);
+            Job jobEliminato = jobOpt.get();
+            jobEliminato.setStato("E");
+            jobRepository.save(jobEliminato);
         }
     }
 

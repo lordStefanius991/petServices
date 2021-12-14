@@ -20,5 +20,8 @@ public class ListaStatoJobRequest {
     @Min(value = 1, message = "limit.nummin")
     private Integer limit;
 
+    private String ordine;
+    private String campoDaOrdinare;
+
     private String stato;
 }
