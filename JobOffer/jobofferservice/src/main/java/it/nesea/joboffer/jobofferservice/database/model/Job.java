@@ -21,7 +21,7 @@ public class Job {
     @Id
     private String id;
     @Indexed(unique = true)
-    private String jobId;
+    private Integer jobId;
     @Field("apertura")
     private LocalDate apertura;
     @Field("scadenza")
@@ -40,14 +40,14 @@ public class Job {
     private String descrizioneProgetto;
     @Field("risorse")
     private Integer risorseRichieste;
-    @Field("esperienza")
-    private Integer anniEsperienza;
-    private Seniority seniority;
+
+    private String figura;
     private Set<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;
     private String stato;
 
     private LocalDate dataModifica;
+
 
 }

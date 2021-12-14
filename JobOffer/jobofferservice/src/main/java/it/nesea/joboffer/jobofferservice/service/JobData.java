@@ -39,6 +39,7 @@ public class JobData {
     @NotNull(message = "risorserichieste.notnull")
     private Integer risorseRichieste;
 
+    private String figura;
     private Set<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;

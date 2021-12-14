@@ -1,9 +1,6 @@
 package it.nesea.joboffer.jobofferservice.controller;
 
-import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.ListaJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.PresentaRisorseRequest;
+import it.nesea.joboffer.jobofferservice.controller.request.*;
 import it.nesea.joboffer.jobofferservice.controller.response.*;
 import it.nesea.joboffer.jobofferservice.service.JobService;
 import lombok.AllArgsConstructor;
@@ -23,15 +20,6 @@ public class JobControllerImpl implements JobController{
     private JobService jobService;
 
     @Override
-    public ResponseEntity<BaseResponse> sayhello(String name) {
-        log.info("Entro");
-        BaseResponse response = new BaseResponse();
-        response.setMessage("Ciao "+name);
-        log.info("Esco");
-        return ResponseEntity.ok(response);
-    }
-
-    @Override
     public ResponseEntity<InsertJobResponse> insertJob(@Valid InsertJobRequest insertJobRequest) {
         InsertJobResponse response = new InsertJobResponse();
         jobService.insertJob(insertJobRequest.getJobData());
@@ -40,15 +28,7 @@ public class JobControllerImpl implements JobController{
     }
 
     @Override
-    public ResponseEntity<ListaJobResponse> getAllJob(ListaJobRequest listaJobRequest) {
-        ListaJobResponse response = new ListaJobResponse();
-        response.setJobListBO(jobService.getAllJob(listaJobRequest.getPage(), listaJobRequest.getLimit()));
-        response.setMessage("OK");
-        return ResponseEntity.ok(response);
-    }
-
-    @Override
-    public ResponseEntity<ListaJobResponse> getAllJobOpen(ListaStatoJobRequest listaStatoJobRequest) {
+    public ResponseEntity<ListaJobResponse> getStatoJob(ListaStatoJobRequest listaStatoJobRequest) {
         ListaJobResponse response = new ListaJobResponse();
         response.setJobListBO(jobService.getStatoJob(listaStatoJobRequest.getStato(), listaStatoJobRequest.getPage(), listaStatoJobRequest.getLimit()));
         response.setMessage("OK");
@@ -62,14 +42,30 @@ public class JobControllerImpl implements JobController{
         return ResponseEntity.ok(response);
     }
 
+//    @Override
+//    public ResponseEntity<PresentaRisorseResponse> presentaRisorse(PresentaRisorseRequest presentaRisorseRequest) {
+//        PresentaRisorseResponse response = new PresentaRisorseResponse();
+//        jobService.modificaPresentaRisorse(presentaRisorseRequest.getJobId(),
+//                presentaRisorseRequest.getFiguraId(),
+//                presentaRisorseRequest.getNome(),
+//                presentaRisorseRequest.getCognome(),
+//                presentaRisorseRequest.getCosto());
+//        response.setMessage("OK");
+//        return ResponseEntity.ok(response);
+//    }
+
     @Override
-    public ResponseEntity<PresentaRisorseResponse> presentaRisorse(PresentaRisorseRequest presentaRisorseRequest) {
-        PresentaRisorseResponse response = new PresentaRisorseResponse();
-        jobService.modificaPresentaRisorse(presentaRisorseRequest.getJobId(),
-                presentaRisorseRequest.getFiguraId(),
-                presentaRisorseRequest.getNome(),
-                presentaRisorseRequest.getCognome(),
-                presentaRisorseRequest.getCosto());
+    public ResponseEntity<InsertJobResponse> modificaJob(@Valid ModificaJobRequest modificaJobRequest) {
+        InsertJobResponse response = new InsertJobResponse();
+        jobService.modifica(modificaJobRequest.getJobData(), modificaJobRequest.getJobId(), modificaJobRequest.getStato());
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<CancellaJobResponse> cancella(Integer jobId) {
+        CancellaJobResponse response = new CancellaJobResponse();
+        jobService.cancellaJob(jobId);
         response.setMessage("OK");
         return ResponseEntity.ok(response);
     }

@@ -3,7 +3,6 @@ package it.nesea.joboffer.jobofferservice.service;
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
 import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import it.nesea.joboffer.jobofferservice.database.model.Job;
-import it.nesea.joboffer.jobofferservice.database.model.RisorsaPresentata;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
@@ -14,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class JobServiceImpl implements JobService {
+public class JobServiceImpl extends ServiceBase implements JobService {
 
     private JobRepository jobRepository;
     private JobMapper jobMapper;
@@ -35,28 +35,32 @@ public class JobServiceImpl implements JobService {
 
         List<FiguraProfessionale> listaFig = jobData.getListaFigureProfessionali().stream().collect(Collectors.toList());
         listaFig.forEach(f -> {
-            if(f.getSeniority() == null && f.getAnniEsperienza() == null) {
+            if (f.getSeniority() == null && f.getAnniEsperienza() == null) {
                 log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
             }
         });
 
         Job newjob = new Job();
 
-        newjob.setJobId(Integer.toString(jobRepository.findAll().size()));
+        newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
         newjob.setScadenza(jobData.getScadenza());
         newjob.setPriorita(jobData.getPriorita());
         newjob.setInizioAttivita(jobData.getInizioAttivita());
         newjob.setFineAttivita(jobData.getFineAttivita());
-        if (clienteRepository.findByNome(jobData.getCliente().getNome()).isPresent()) {
-            newjob.setCliente(jobData.getCliente());
+        Cliente cliente = new Cliente();
+        cliente.setId(jobData.getCliente().getId());
+        cliente.setNome(jobData.getCliente().getNome().toUpperCase());
+        if (clienteRepository.findByNome(cliente.getNome()).isPresent()) {
+            newjob.setCliente(cliente);
         } else {
-            clienteRepository.insert(jobData.getCliente());
-            newjob.setCliente(jobData.getCliente());
+            clienteRepository.insert(cliente);
+            newjob.setCliente(cliente);
         }
         newjob.setPm(jobData.getPm());
         newjob.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
         newjob.setRisorseRichieste(jobData.getRisorseRichieste());
+        newjob.setFigura(jobData.getFigura());
         newjob.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
         newjob.setNote(jobData.getNote());
         newjob.setStato("A");
@@ -83,7 +87,6 @@ public class JobServiceImpl implements JobService {
         return jobListBO;
     }
 
-
     @Override
     public JobListBO getStatoJob(String stato, Integer page, Integer limit) {
         log.debug("Recupero la lista dei job aperti o chiusi");
@@ -108,20 +111,41 @@ public class JobServiceImpl implements JobService {
         return listaClienti;
     }
 
+
     @Override
-    public void modificaPresentaRisorse(String jobId, Integer figuraId, String nome, String cognome, Integer costo) {
+    public void modifica(JobData jobData, Integer jobId, String stato) {
         Optional<Job> jobOtp = jobRepository.findByJobId(jobId);
-        if(!jobOtp.isPresent()) {
-            log.debug(" ERRORE JOB NON PRESENTE");
+        if (!jobOtp.isPresent()) {
+            validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
+        } else {
+            Job job = jobOtp.get();
+            job.setDescrizioneProgetto(jobData.getDescrizioneProgetto() != null ? jobData.getDescrizioneProgetto() : job.getDescrizioneProgetto());
+            job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
+            job.setPm(jobData.getPm() != null ? jobData.getPm() : job.getPm());
+            job.setRisorseRichieste(jobData.getRisorseRichieste() != null ? jobData.getRisorseRichieste() : job.getRisorseRichieste());
+            job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
+            job.setPriorita(jobData.getPriorita() != null ? jobData.getPriorita() : job.getPriorita());
+            job.setInizioAttivita(jobData.getInizioAttivita() != null ? jobData.getInizioAttivita() : job.getInizioAttivita());
+            job.setFineAttivita(jobData.getFineAttivita() != null ? jobData.getFineAttivita() : job.getFineAttivita());
+            job.setScadenza(jobData.getScadenza() != null ? jobData.getScadenza() : job.getScadenza());
+
+            job.setCliente(jobData.getCliente() != null ? jobData.getCliente() : job.getCliente());
+            job.setDataModifica(LocalDate.now());
+            job.setStato(stato);
+            jobRepository.save(job);
         }
-        Job job = jobOtp.get();
-        List<FiguraProfessionale> figureProf = job.getListaFigureProfessionali().stream().collect(Collectors.toList());
-        figureProf.forEach(f -> {
-            if(f.getFiguraId().equals(figuraId)) {
-                RisorsaPresentata rp = new RisorsaPresentata(nome, cognome, costo, "N");
-                f.getRisorsaPresentata().add(rp);
-            }
-        });
-        jobRepository.save(job);
+
     }
+
+    @Override
+    public void cancellaJob(Integer jobId) {
+        Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
+        if(!jobOpt.isPresent()) {
+            validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
+        } else {
+            jobRepository.deleteByJobId(jobId);
+        }
+    }
+
+
 }

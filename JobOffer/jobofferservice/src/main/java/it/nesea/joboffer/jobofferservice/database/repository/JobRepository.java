@@ -11,6 +11,7 @@ public interface JobRepository extends MongoRepository<Job, String> {
 
     Page<Job> findByStato(String stato, Pageable pageable);
 
-    Optional<Job> findByJobId(String s);
+    Optional<Job> findByJobId(Integer jobId);
 
+    void deleteByJobId(Integer jobId);
 }

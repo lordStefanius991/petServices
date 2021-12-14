@@ -13,21 +13,20 @@ import java.util.Set;
 public class FiguraProfessionale {
 
     private Integer figuraId;
-    private String figura;
     private Integer anniEsperienza;
-    private Seniority seniority;
+    private String seniority;
 
     @NotNull(message = "knowHow.notnull")
     private Set<String> knowHow;
-    private String mustHave;
-    private String betterToHave;
+    private Set<String> mustHave;
+    private Set<String> betterToHave;
     private Set<String> lingue;
 
     @NotNull(message = "localita.notnull")
     private String localita;
 
-    private Modalita modalita;
-    private Integer tariffaRichiesta;
+    private String modalita;
+    private String tariffaRichiesta;
 
     private Set<RisorsaPresentata> risorsaPresentata;
     private String validata;
