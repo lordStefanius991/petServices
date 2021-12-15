@@ -42,6 +42,10 @@ main:
   configuration:
     file: ${CONF_PATH}/jobofferservice.properties
 
+messages:
+  config:
+    file: ${CONF_PATH}/messages.properties
+
 ---
 spring:
   config:
@@ -66,3 +70,7 @@ logging:
 main:
   configuration:
     file: /opt/joboffer/conf/jobofferservice.properties
+
+messages:
+  config:
+    file: /opt/joboffer/conf/messages.properties
