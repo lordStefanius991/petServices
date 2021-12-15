@@ -91,4 +91,14 @@ public interface JobController {
     @DeleteMapping(value = "/cancella", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<CancellaJobResponse> cancella(@RequestParam(value = "jobId") Integer jobId);
 
+    @Operation(summary = "${dettaglijob.summary}", description = "${dettaglijob.description}")
+    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CancellaJobResponse.class)) }),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
+    @GetMapping(value = "/dettagliJob", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<DettagliJobResponse> dettagliJob(@RequestParam(value = "jobId") Integer jobId);
+
 }

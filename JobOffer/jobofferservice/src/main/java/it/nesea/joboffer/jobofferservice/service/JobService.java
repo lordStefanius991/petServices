@@ -1,6 +1,7 @@
 package it.nesea.joboffer.jobofferservice.service;
 
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
+import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 
 import java.util.List;
 
@@ -16,4 +17,6 @@ public interface JobService {
     List<Cliente> getAllClienti();
     void modifica(JobData jobData, Integer jobId, String stato);
     void cancellaJob(Integer jobId);
+
+    JobDTO getDetatagliJob(Integer jobId);
 }

@@ -4,7 +4,6 @@ import it.nesea.joboffer.jobofferservice.database.model.Cliente;
 import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
 import javax.validation.constraints.Future;
 import javax.validation.constraints.NotNull;
@@ -13,7 +12,6 @@ import java.util.Set;
 
 @Getter
 @Setter
-@ToString
 public class JobData {
 
 //    @JsonFormat(pattern = "dd/MM/yyyy")

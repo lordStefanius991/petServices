@@ -149,5 +149,17 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         }
     }
 
+    @Override
+    public JobDTO getDetatagliJob(Integer jobId) {
+        JobDTO jobDTO = null;
+        Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
+        if(!jobOpt.isPresent()) {
+            validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
+        } else {
+            jobDTO = jobMapper.toDto(jobOpt.get());
+        }
+        return jobDTO;
+    }
+
 
 }
