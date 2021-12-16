@@ -14,7 +14,7 @@ import java.util.Set;
 @ToString
 public class JobDTO {
 
-    private String jobId;
+    private Integer jobId;
     private LocalDate apertura;
     private LocalDate scadenza;
     private String priorita;

@@ -13,7 +13,7 @@ public interface JobService {
     void insertJob(JobData jobData);
 
     JobListBO getAllJob(Integer page, Integer limit);
-    JobListBO getStatoJob(String stato, Integer page, Integer limit);
+    JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare);
     List<Cliente> getAllClienti();
     void modifica(JobData jobData, Integer jobId, String stato);
     void cancellaJob(Integer jobId);

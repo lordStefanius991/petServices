@@ -5,7 +5,8 @@ import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import lombok.Getter;
 import lombok.Setter;
 
-import javax.validation.constraints.Future;
+import javax.validation.Valid;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.Set;
@@ -14,17 +15,13 @@ import java.util.Set;
 @Setter
 public class JobData {
 
-//    @JsonFormat(pattern = "dd/MM/yyyy")
-    @Future
     private LocalDate scadenza;
 
     @NotNull(message = "priorita.notnull")
     private String priorita;
 
-//    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate inizioAttivita;
 
-//    @JsonFormat(pattern = "dd/MM/yyyy")
     private LocalDate fineAttivita;
 
     @NotNull(message = "cliente.notnull")
@@ -35,9 +32,12 @@ public class JobData {
     private String descrizioneProgetto;
 
     @NotNull(message = "risorserichieste.notnull")
+    @Min(value = 1 , message = "risorse.minime")
     private Integer risorseRichieste;
 
+    @NotNull(message = "figura.notnull")
     private String figura;
+    @Valid
     private Set<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;

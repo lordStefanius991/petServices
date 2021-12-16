@@ -26,7 +26,8 @@ public class FiguraProfessionale {
     private String localita;
 
     private String modalita;
-    private String tariffaRichiesta;
+    private Integer tariffaMin;
+    private Integer tariffaMax;
 
     private Set<RisorsaPresentata> risorsaPresentata;
     private String validata;

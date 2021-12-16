@@ -55,19 +55,6 @@ public interface JobController {
     @PostMapping(value = "/listaclienti", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaClientiResponse> getAllClienti();
 
-//    @Operation(summary = "${presentarisorse.summary}", description = "${presentarisorse.description}")
-//    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
-//            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PresentaRisorseResponse.class)) }),
-//            @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
-//                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
-//            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
-//                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
-//            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
-//                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
-//    @PutMapping(value = "/presenta", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-//    ResponseEntity<PresentaRisorseResponse> presentaRisorse(
-//            @RequestBody @Valid PresentaRisorseRequest presentaRisorseRequest);
-
     @Operation(summary = "${modifica.summary}", description = "${modifica.description}")
     @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
             @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = InsertJobResponse.class)) }),
@@ -93,7 +80,7 @@ public interface JobController {
 
     @Operation(summary = "${dettaglijob.summary}", description = "${dettaglijob.description}")
     @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
-            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CancellaJobResponse.class)) }),
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = DettagliJobResponse.class)) }),
             @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
             @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {

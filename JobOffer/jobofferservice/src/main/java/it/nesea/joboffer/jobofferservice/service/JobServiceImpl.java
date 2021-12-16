@@ -9,6 +9,7 @@ import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,12 +34,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public void insertJob(JobData jobData) {
 
-        List<FiguraProfessionale> listaFig = jobData.getListaFigureProfessionali().stream().collect(Collectors.toList());
-        listaFig.forEach(f -> {
-            if (f.getSeniority() == null && f.getAnniEsperienza() == null) {
-                log.debug("<<<<<<<<<< ERRORE: DEI CAMPI ALTERNATIVI ALMENO UNO SERVE >>>>>>>>>>>>");
-            }
-        });
+        validazioni(jobData);
 
         Job newjob = new Job();
 
@@ -65,8 +61,24 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         newjob.setNote(jobData.getNote());
         newjob.setStato("A");
 
-        log.debug("<<<< SALVO IL JOB CREATO >>>>" + newjob.toString());
         jobRepository.insert(newjob);
+    }
+
+    private void validazioni(JobData jobData) {
+        List<FiguraProfessionale> listaFig = jobData.getListaFigureProfessionali().stream().collect(Collectors.toList());
+        listaFig.forEach(f -> {
+            if (f.getSeniority() == null && f.getAnniEsperienza() == null) {
+                validationError(env.getProperty("seniorityoesperienza.nonpresenti"), HttpStatus.BAD_REQUEST.value());
+            }
+        });
+
+        if (jobData.getInizioAttivita() != null && jobData.getFineAttivita() != null
+                && jobData.getInizioAttivita().isAfter(jobData.getFineAttivita())) {
+            validationError(env.getProperty("iniziofineattivita.noncoerenti"), HttpStatus.BAD_REQUEST.value());
+        }
+        if (jobData.getScadenza() != null && LocalDate.now().isAfter(jobData.getScadenza())) {
+            validationError(env.getProperty("aperturascadenza.noncoerenti"), HttpStatus.BAD_REQUEST.value());
+        }
     }
 
     @Override
@@ -88,16 +100,21 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     @Override
-    public JobListBO getStatoJob(String stato, Integer page, Integer limit) {
+    public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare) {
         log.debug("Recupero la lista dei job aperti o chiusi");
+
+        campoDaOrdinare = campoDaOrdinare == null ? "jobId" : campoDaOrdinare;
+        if(ordine == null || StringUtils.indexOfAny(ordine, new String[]{"ASC", "DESC"}) == -1) {
+            ordine = "ASC";
+        }
+        Sort sort = Sort.by(Sort.Direction.valueOf(ordine), campoDaOrdinare);
         List<JobDTO> jobDTOList;
         JobListBO jobListBO = new JobListBO();
-        Pageable p = PageRequest.of(page - 1, limit, Sort.by(Sort.Order.asc("apertura")));
+        Pageable p = PageRequest.of(page - 1, limit, sort);
         Page<Job> jobPage = jobRepository.findByStato(stato, p);
 
         jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
-
         jobListBO.setListDTO(jobDTOList);
 
         jobListBO.setTotalElements(jobPage.getTotalElements());
@@ -107,15 +124,15 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
     @Override
     public List<Cliente> getAllClienti() {
-        List<Cliente> listaClienti = clienteRepository.findAll();
-        return listaClienti;
+        return clienteRepository.findAll();
     }
 
 
     @Override
     public void modifica(JobData jobData, Integer jobId, String stato) {
+        validazioni(jobData);
         Optional<Job> jobOtp = jobRepository.findByJobId(jobId);
-        if (!jobOtp.isPresent()) {
+        if (jobOtp.isEmpty()) {
             validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
         } else {
             Job job = jobOtp.get();
@@ -128,7 +145,6 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             job.setInizioAttivita(jobData.getInizioAttivita() != null ? jobData.getInizioAttivita() : job.getInizioAttivita());
             job.setFineAttivita(jobData.getFineAttivita() != null ? jobData.getFineAttivita() : job.getFineAttivita());
             job.setScadenza(jobData.getScadenza() != null ? jobData.getScadenza() : job.getScadenza());
-
             job.setCliente(jobData.getCliente() != null ? jobData.getCliente() : job.getCliente());
             job.setDataModifica(LocalDate.now());
             job.setStato(stato);
@@ -140,7 +156,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public void cancellaJob(Integer jobId) {
         Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
-        if(!jobOpt.isPresent()) {
+        if (!jobOpt.isPresent()) {
             validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
         } else {
             Job jobEliminato = jobOpt.get();
@@ -154,7 +170,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         JobDTO jobDTO = null;
         Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
 
-        if(jobOpt.isEmpty()) {
+        if (jobOpt.isEmpty()) {
             validationError(env.getProperty("job.nonpresente"), HttpStatus.BAD_REQUEST.value());
         } else {
             jobDTO = jobMapper.toDto(jobOpt.get());
