@@ -37,7 +37,6 @@ public class JobControllerImpl implements JobController{
                 listaStatoJobRequest.getLimit(),
                 listaStatoJobRequest.getOrdine(),
                 listaStatoJobRequest.getCampoDaOrdinare()));
-
         response.setMessage("OK");
         return ResponseEntity.ok(response);
     }
@@ -52,7 +51,8 @@ public class JobControllerImpl implements JobController{
     @Override
     public ResponseEntity<InsertJobResponse> modificaJob(@Valid ModificaJobRequest modificaJobRequest) {
         InsertJobResponse response = new InsertJobResponse();
-        jobService.modifica(modificaJobRequest.getJobData(), modificaJobRequest.getJobId(), modificaJobRequest.getStato());
+        response.setWarning(jobService.modifica(modificaJobRequest.getJobData(),
+                modificaJobRequest.getJobId(), modificaJobRequest.getStato()));
         response.setMessage("OK");
         return ResponseEntity.ok(response);
     }

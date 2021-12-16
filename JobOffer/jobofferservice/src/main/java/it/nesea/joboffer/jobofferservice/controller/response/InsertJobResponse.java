@@ -9,4 +9,5 @@ import lombok.ToString;
 @ToString(callSuper = true)
 public class InsertJobResponse extends BaseResponse{
 
+    private String warning;
 }

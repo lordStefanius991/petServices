@@ -11,5 +11,6 @@ import lombok.ToString;
 public class ListaJobResponse extends BaseResponse{
 
     private JobListBO jobListBO;
+    private String warning;
 
 }
