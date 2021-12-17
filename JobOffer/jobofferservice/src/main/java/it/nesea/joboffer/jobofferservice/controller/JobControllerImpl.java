@@ -49,8 +49,8 @@ public class JobControllerImpl implements JobController{
     }
 
     @Override
-    public ResponseEntity<InsertJobResponse> modificaJob(@Valid ModificaJobRequest modificaJobRequest) {
-        InsertJobResponse response = new InsertJobResponse();
+    public ResponseEntity<ModificaJobResponse> modificaJob(@Valid ModificaJobRequest modificaJobRequest) {
+        ModificaJobResponse response = new ModificaJobResponse();
         response.setWarning(jobService.modifica(modificaJobRequest.getJobData(),
                 modificaJobRequest.getJobId(), modificaJobRequest.getStato()));
         response.setMessage("OK");

@@ -57,7 +57,7 @@ public interface JobController {
 
     @Operation(summary = "${modifica.summary}", description = "${modifica.description}")
     @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
-            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = InsertJobResponse.class)) }),
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ModificaJobResponse.class)) }),
             @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
             @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
@@ -65,7 +65,7 @@ public interface JobController {
             @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
     @PutMapping(value = "/modifica", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<InsertJobResponse> modificaJob(
+    ResponseEntity<ModificaJobResponse> modificaJob(
             @RequestBody @Valid ModificaJobRequest modificaJobRequest);
 
     @Operation(summary = "${cancellajob.summary}", description = "${cancellajob.description}")
