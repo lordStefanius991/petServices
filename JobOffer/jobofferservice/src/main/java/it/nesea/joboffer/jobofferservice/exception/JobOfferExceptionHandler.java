@@ -2,7 +2,6 @@ package it.nesea.joboffer.jobofferservice.exception;
 
 import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
 import it.nesea.joboffer.jobofferservice.util.CommonUtil;
-import it.nesea.joboffer.jobofferservice.util.PasswdFormalValidation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -46,11 +45,7 @@ public class JobOfferExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatus status, WebRequest request) {
         List<String> details = new ArrayList<>();
         for(ObjectError error : ex.getBindingResult().getAllErrors()) {
-            if (error.getCode() != null &&
-                    error.getCode().equals(PasswdFormalValidation.class.getSimpleName())) {
-                details.add(error.getDefaultMessage());
-                continue;
-            }
+
 
             details.add(env.getProperty(Objects.requireNonNull(error.getDefaultMessage())));
         }
