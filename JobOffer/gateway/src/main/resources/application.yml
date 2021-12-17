@@ -8,6 +8,6 @@ spring:
     gateway:
       routes:
         - id: jobofferservice
-          uri: http://jobofferservice:8080
+          uri: http://${JOBOFFERSERVICE}:8080
           predicates:
             - Path=/jobofferservice/**
