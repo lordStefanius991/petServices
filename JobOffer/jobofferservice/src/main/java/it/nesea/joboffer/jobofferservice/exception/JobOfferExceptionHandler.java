@@ -8,7 +8,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -45,24 +44,12 @@ public class JobOfferExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatus status, WebRequest request) {
         List<String> details = new ArrayList<>();
         for(ObjectError error : ex.getBindingResult().getAllErrors()) {
-
-
             details.add(env.getProperty(Objects.requireNonNull(error.getDefaultMessage())));
         }
         ErrorResponse error = new ErrorResponse(env.getProperty("validation.error.message"), details);
         log.debug("Ci sono errori di validazione "+error);
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public final ResponseEntity<Object> handleAccessDeniedException(AccessDeniedException ex, WebRequest request) {
-        List<String> details = new ArrayList<>();
-        log.error(CommonUtil.getStackTrace(ex));
-        details.add(ex.getMessage());
-        ErrorResponse error = new ErrorResponse(HttpStatus.UNAUTHORIZED.getReasonPhrase(), details);
-        return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
-    }
-
 
     @Autowired
     public void setEnv(Environment env) {

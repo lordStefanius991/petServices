@@ -22,6 +22,7 @@ services:
       - db
     build: .
     image: jobofferservice_img
+    container_name: jobofferservice
     environment:
       - SPRING_PROFILE=dev
       - TZ=Europe/Rome

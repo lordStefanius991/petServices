@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: gateway-service
+  profiles:
+    active: ${SPRING_PROFILE}
+
+  cloud:
+    gateway:
+      routes:
+        - id: jobofferservice
+          uri: http://jobofferservice:8080
+          predicates:
+            - Path=/jobofferservice/**
