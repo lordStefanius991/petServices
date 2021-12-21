@@ -18,6 +18,9 @@ spring:
   profiles:
     active: ${SPRING_PROFILE}
 ---
+server:
+  port: 8081
+
 spring:
   config:
     activate:

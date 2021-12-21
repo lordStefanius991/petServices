@@ -20,7 +20,7 @@ services:
   jobofferservice:
     depends_on:
       - db
-    build: .
+    build: /jobofferservice
     image: jobofferservice_img
     container_name: jobofferservice
     environment:
@@ -31,10 +31,26 @@ services:
       - MONGODB_DATABASE=job_offer
       - MONGODB_ADMIN=jooobs
       - MONGODB_PASSWORD=0ff333333r
-    ports:
-      - "8080:8080"
     volumes:
       - "/opt/joboffer:/opt/joboffer"
+    networks:
+      - joboffer_net
+
+  gateway:
+    depends_on:
+      - db
+      - jobofferservice
+    build: /gateway
+    image: gateway_img
+    container_name: gateway
+    environment:
+      - SPRING_PROFILE=dev
+      - TZ=Europe/Rome
+      - JOBOFFERSERVICE_NAME=jobofferservice
+    volumes:
+      - "/opt/joboffer:/opt/joboffer"
+    ports:
+      - "8080:8080"
     networks:
       - joboffer_net
 

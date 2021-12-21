@@ -1,13 +1,68 @@
+app.version: '@project.version@'
+
 spring:
   application:
     name: gateway-service
   profiles:
     active: ${SPRING_PROFILE}
 
+---
+server:
+  port: 8080
+
+spring:
+  config:
+    activate:
+      on-profile: local
+
   cloud:
     gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
       routes:
         - id: jobofferservice
-          uri: http://${JOBOFFERSERVICE}:8080
+          uri: http://localhost:8081
           predicates:
             - Path=/jobofferservice/**
+
+logging:
+  config: file:${CONF_PATH}/logback-gateway-spring.xml
+
+main:
+  configuration:
+    file: ${CONF_PATH}/jobofferservice.properties
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      routes:
+        - id: jobofferservice
+          uri: http://localhost:8081
+          predicates:
+            - Path=/jobofferservice/**
+
+logging:
+  config: file:/opt/joboffer/conf/logback-gateway-spring.xml
+
+main:
+  configuration:
+    file: /opt/joboffer/conf/jobofferservice.properties
