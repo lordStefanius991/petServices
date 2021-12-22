@@ -25,6 +25,7 @@ public class JobData {
     private LocalDate fineAttivita;
 
     @NotNull(message = "cliente.notnull")
+    @Valid
     private Cliente cliente;
 
     @NotNull(message = "pm.notnull")
@@ -37,6 +38,7 @@ public class JobData {
 
     @NotNull(message = "figura.notnull")
     private String figura;
+    @NotNull(message = "figuraprofessionale.notnull")
     @Valid
     private Set<FiguraProfessionale> listaFigureProfessionali;
 

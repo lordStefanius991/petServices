@@ -114,7 +114,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare) {
         log.debug("Recupero la lista dei job aperti o chiusi");
-
+        if(campoDaOrdinare.equals("cliente")) {
+            campoDaOrdinare = "cliente.id";
+        }
         campoDaOrdinare = campoDaOrdinare == null ? "jobId" : campoDaOrdinare;
         if(ordine == null || StringUtils.indexOfAny(ordine, new String[]{"ASC", "DESC"}) == -1) {
             ordine = "ASC";
@@ -149,13 +151,15 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
             Job job = jobOtp.get();
-
             job.setDescrizioneProgetto(jobData.getDescrizioneProgetto() != null ? jobData.getDescrizioneProgetto() : job.getDescrizioneProgetto());
             job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
             job.setPm(jobData.getPm() != null ? jobData.getPm() : job.getPm());
             job.setRisorseRichieste(jobData.getRisorseRichieste() != null ? jobData.getRisorseRichieste() : job.getRisorseRichieste());
             job.setPriorita(jobData.getPriorita() != null ? jobData.getPriorita() : job.getPriorita());
             setDate(jobData, job);
+            if (clienteRepository.findByNome(jobData.getCliente().getNome()).isEmpty()) {
+                clienteRepository.insert(jobData.getCliente());
+            }
             job.setCliente(jobData.getCliente() != null ? jobData.getCliente() : job.getCliente());
             job.setStato(stato);
             jobRepository.save(job);
