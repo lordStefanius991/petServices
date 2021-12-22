@@ -7,6 +7,6 @@ import java.util.Optional;
 
 public interface ClienteRepository extends MongoRepository<Cliente, String> {
 
-    Optional<Cliente> findByNome (String nome);
+    Optional<Cliente> findByNome(String nome);
 
 }

@@ -1,11 +1,9 @@
 package it.nesea.joboffer.jobofferservice.service;
 
-import it.nesea.joboffer.jobofferservice.database.model.Cliente;
-import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
-import it.nesea.joboffer.jobofferservice.database.model.Job;
-import it.nesea.joboffer.jobofferservice.database.model.RisorsaPresentata;
+import it.nesea.joboffer.jobofferservice.database.model.*;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.UserRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
 import lombok.AllArgsConstructor;
@@ -32,6 +30,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     private JobRepository jobRepository;
     private JobMapper jobMapper;
     private ClienteRepository clienteRepository;
+    private UserRepository userRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
 
@@ -195,6 +194,5 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         }
         return jobDTO;
     }
-
 
 }

@@ -1,4 +1,4 @@
-package it.nesea.joboffer.gateway.security;
+package it.nesea.joboffer.common;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -12,7 +12,7 @@ import java.util.Map;
 @Setter
 @Component
 @ConfigurationProperties(prefix="security")
-public class SecuirtyConfig {
+public class SecurityConfig {
 
     private Map<String, List<String>> users;
     private Map<String, List<String>> authUrlList;

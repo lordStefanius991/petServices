@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
+import it.nesea.joboffer.jobofferservice.controller.request.LoginRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ModificaJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.*;
 import org.springframework.http.MediaType;

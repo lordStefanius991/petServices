@@ -1,5 +1,6 @@
 package it.nesea.joboffer.gateway.security;
 
+import it.nesea.joboffer.common.SecurityConfig;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -15,7 +16,6 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,9 +23,9 @@ import java.util.Optional;
 @Slf4j
 @AllArgsConstructor
 @Component
-public class SecuirtyFilter implements GlobalFilter {
+public class SecurityFilter implements GlobalFilter {
 
-    private SecuirtyConfig securityConfig;
+    private SecurityConfig securityConfig;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {

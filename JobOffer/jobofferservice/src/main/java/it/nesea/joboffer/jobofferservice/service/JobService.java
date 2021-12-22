@@ -1,9 +1,11 @@
 package it.nesea.joboffer.jobofferservice.service;
 
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
+import it.nesea.joboffer.jobofferservice.database.model.User;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface JobService {
 

@@ -1,7 +1,7 @@
 package it.nesea.joboffer.jobofferservice.exception;
 
+import it.nesea.joboffer.common.CommonUtil;
 import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
-import it.nesea.joboffer.jobofferservice.util.CommonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;

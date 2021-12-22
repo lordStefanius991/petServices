@@ -1,4 +1,4 @@
-package it.nesea.joboffer.jobofferservice.util;
+package it.nesea.joboffer.common;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
