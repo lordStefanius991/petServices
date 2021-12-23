@@ -4,12 +4,10 @@ import it.nesea.joboffer.jobofferservice.database.model.*;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.LocalitaRepository;
-import it.nesea.joboffer.jobofferservice.database.repository.UserRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -17,8 +15,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -28,16 +28,19 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class JobServiceImpl extends ServiceBase implements JobService {
 
+    private HttpServletRequest request;
     private JobRepository jobRepository;
     private JobMapper jobMapper;
     private ClienteRepository clienteRepository;
-    private UserRepository userRepository;
     private LocalitaRepository localitaRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
 
     @Override
     public void insertJob(JobData jobData) {
+
+        String user = request.getHeader("user");
+        log.debug("Utente autenticato: {}", user);
 
         validazioniDate(jobData);
 
@@ -116,11 +119,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare) {
         log.debug("Recupero la lista dei job aperti o chiusi");
-        if(campoDaOrdinare.equals("cliente")) {
-            campoDaOrdinare = "cliente.id";
-        }
+
         campoDaOrdinare = campoDaOrdinare == null ? "jobId" : campoDaOrdinare;
-        if(ordine == null || StringUtils.indexOfAny(ordine, new String[]{"ASC", "DESC"}) == -1) {
+        if(ordine == null || (!ordine.equals("ASC") && !ordine.equals("DESC"))) {
             ordine = "ASC";
         }
         Sort sort = Sort.by(Sort.Direction.valueOf(ordine), campoDaOrdinare);
@@ -140,6 +141,8 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
     @Override
     public List<Cliente> getAllClienti() {
+        String user = request.getHeader("user");
+        log.debug("Utente autenticato: {}", user);
         return clienteRepository.findAll();
     }
 
@@ -205,9 +208,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     public List<String> getAllLocalita() {
         List<Localita> lista = localitaRepository.findAll();
         List<String> listaNomiLocalita = new ArrayList<>();
-        lista.forEach(l -> {
-           listaNomiLocalita.add(l.getNome().trim());
-        });
+        lista.forEach(l -> listaNomiLocalita.add(l.getNome().trim()));
         return listaNomiLocalita;
     }
 

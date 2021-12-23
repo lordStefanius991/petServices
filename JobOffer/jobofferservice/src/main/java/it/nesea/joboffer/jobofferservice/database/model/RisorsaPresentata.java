@@ -12,6 +12,5 @@ public class RisorsaPresentata {
     private String nome;
     private String cognome;
     private Integer costo;
-
     private String conferma;
 }

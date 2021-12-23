@@ -3,6 +3,7 @@ app.version: '@project.version@'
 server:
   servlet:
     context-path: /@project.artifactId@
+  #forward-headers-strategy: framework
 
 springdoc:
   swagger-ui:

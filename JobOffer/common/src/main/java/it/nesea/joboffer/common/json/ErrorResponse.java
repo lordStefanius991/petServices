@@ -1,4 +1,4 @@
-package it.nesea.joboffer.jobofferservice.controller.response;
+package it.nesea.joboffer.common.json;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;

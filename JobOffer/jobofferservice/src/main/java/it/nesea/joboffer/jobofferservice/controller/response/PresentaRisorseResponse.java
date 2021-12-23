@@ -1,5 +1,6 @@
 package it.nesea.joboffer.jobofferservice.controller.response;
 
+import it.nesea.joboffer.common.json.BaseResponse;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -7,6 +8,6 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString(callSuper = true)
-public class PresentaRisorseResponse extends BaseResponse{
+public class PresentaRisorseResponse extends BaseResponse {
 
 }

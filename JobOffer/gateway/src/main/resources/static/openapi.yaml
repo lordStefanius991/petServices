@@ -1,0 +1,705 @@
+openapi: 3.0.2
+
+info:
+  title: JobOfferApi API
+  description: Modulo di gestione delle JobOffer
+  version: '@project.version@'
+
+tags:
+  - name: Gestione Job API
+  - name: Login API
+
+paths:
+
+  /jobofferservice/login:
+    post:
+      tags:
+        - "Login API"
+      operationId: login
+      summary: Effettua la login
+      description: Si effettua la login tramite coppia username/password
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/listaclienti:
+    post:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: getAllClienti
+      summary: Recupera la lista dei clienti
+      description: Recupera la lista di tutti i clienti senza filtri
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaClientiResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+
+  /jobofferservice/job/listastatojob:
+    post:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: getStatoJob
+      summary: Recupera la lista dei job
+      description: Recupera la lista dei job in base a dei filtri
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListaStatoJobRequest"
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaJobResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/modifica:
+    put:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: modificaJob
+      summary: Modifica job
+      description: Modifica di un job
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ModificaJobRequest"
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModificaJobResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/insert:
+    post:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: insertJob
+      summary: Inserimento di un job
+      description: Inserimento di un job
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InsertJobRequest"
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsertJobResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/cancella:
+    delete:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: cancella
+      summary: Cancellazione job
+      description: Cancellazione job
+      parameters:
+        - in: query
+          name: jobId
+          schema:
+            type: integer
+            format: int32
+          required: true
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CancellaJobResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/dettagliJob:
+    get:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: dettagliJob
+      summary: Dettaglio job
+      description: Dettaglio job
+      parameters:
+        - in: query
+          name: jobId
+          schema:
+            type: integer
+            format: int32
+          required: true
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DettagliJobResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/listalocalita:
+    get:
+      security:
+        - BasicAuth: []
+      tags:
+        - "Gestione Job API"
+      operationId: getAllLocalita
+      summary: Lista localita'
+      description: Lista localita'
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaLocalitaResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        401:
+          description: "KO - UNAUTHORIZED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    BasicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+
+    BaseRequest:
+      type: object
+
+    BaseResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Informazioni sull'esecuzione del servizio
+
+    ErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            current:
+              type: string
+              format: date-time
+            details:
+              type: array
+              items:
+                type: string
+
+    LoginRequest:
+      allOf:
+        - $ref: '#/components/schemas/BaseRequest'
+        - type: object
+          properties:
+            username:
+              type: string
+            password:
+              type: string
+
+    ModificaJobRequest:
+      allOf:
+        - $ref: '#/components/schemas/BaseRequest'
+        - type: object
+          properties:
+            jobId:
+              type: integer
+              format: int32
+            stato:
+              type: string
+
+    InsertJobRequest:
+      allOf:
+        - $ref: '#/components/schemas/BaseRequest'
+        - type: object
+          properties:
+            jobData:
+              $ref: "#/components/schemas/JobData"
+
+    CancellaJobResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+
+    InsertJobResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+
+    DettagliJobResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            jobDTO:
+              $ref: "#/components/schemas/JobDTO"
+
+    PresentaRisorseResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+
+    ModificaJobResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            warning:
+              type: string
+
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            user:
+              $ref: "#/components/schemas/User"
+
+    ListaJobResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            jobListBO:
+              type: array
+              items:
+                $ref: "#/components/schemas/JobListBO"
+
+    ListaClientiResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            listaClienti:
+              type: array
+              items:
+                $ref: "#/components/schemas/Cliente"
+              description: La lista di tutti i clienti
+
+    ListaLocalitaResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            listaLocalita:
+              type: array
+              items:
+                type: string
+
+
+    JobListBO:
+      type: object
+      properties:
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        listDTO:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobDTO"
+
+    JobData:
+      type: object
+      properties:
+        scadenza:
+          type: string
+          format: date-time
+        priorita:
+          type: string
+        inizioAttivita:
+          type: string
+          format: date-time
+        fineAttivita:
+          type: string
+          format: date-time
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+        pm:
+          type: string
+        descrizioneProgetto:
+          type: string
+        risorseRichieste:
+          type: integer
+          format: int32
+        figura:
+          type: string
+        listaFigureProfessionali:
+          type: array
+          items:
+            $ref: "#/components/schemas/FiguraProfessionale"
+        note:
+          type: string
+
+    JobDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        jobId:
+          type: integer
+          format: int32
+        apertura:
+          type: string
+          format: date-time
+        scadenza:
+          type: string
+          format: date-time
+        priorita:
+          type: string
+        inizioAttivita:
+          type: string
+          format: date-time
+        fineAttivita:
+          type: string
+          format: date-time
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+        pm:
+          type: string
+        descrizioneProgetto:
+          type: string
+        risorseRichieste:
+          type: integer
+          format: int32
+        figura:
+          type: string
+        listaFigureProfessionali:
+          type: array
+          items:
+            $ref: "#/components/schemas/FiguraProfessionale"
+        note:
+          type: string
+        stato:
+          type: string
+        dataModifica:
+          type: string
+          format: date-time
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        jobId:
+          type: integer
+          format: int32
+        apertura:
+          type: string
+          format: date-time
+        scadenza:
+          type: string
+          format: date-time
+        priorita:
+          type: string
+        inizioAttivita:
+          type: string
+          format: date-time
+        fineAttivita:
+          type: string
+          format: date-time
+        cliente:
+          $ref: "#/components/schemas/Cliente"
+        pm:
+          type: string
+        descrizioneProgetto:
+          type: string
+        risorseRichieste:
+          type: integer
+          format: int32
+        figura:
+          type: string
+        listaFigureProfessionali:
+          type: array
+          items:
+            $ref: "#/components/schemas/FiguraProfessionale"
+        note:
+          type: string
+        stato:
+          type: string
+        dataModifica:
+          type: string
+          format: date-time
+
+    FiguraProfessionale:
+      type: object
+      properties:
+        figuraId:
+          type: integer
+          format: int32
+        anniEsperienza:
+          type: integer
+          format: int32
+        seniority:
+          type: string
+        knowHow:
+          type: array
+          items:
+            type: string
+        mustHave:
+          type: array
+          items:
+            type: string
+        betterToHave:
+          type: array
+          items:
+            type: string
+        lingue:
+          type: array
+          items:
+            type: string
+        localita:
+          type: string
+        modalita:
+          type: string
+        tariffaMin:
+          type: integer
+          format: int32
+        tariffaMax:
+          type: integer
+          format: int32
+        validata:
+          type: string
+        risorsaPresentata:
+          type: array
+          items:
+            $ref: "#/components/schemas/RisorsaPresentata"
+
+    RisorsaPresentata:
+      type: object
+      properties:
+        nome:
+          type: string
+        cognome:
+          type: string
+        costo:
+          type: integer
+          format: int32
+        conferma:
+          type: string
+
+    Localita:
+      type: object
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+        sigla:
+          type: string
+        regione:
+          type: string
+
+    User:
+      type: object
+      description: Oggetto che rappresenta l'utente che accede al sistema
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: L'id sulla tabella
+        username:
+          type: string
+          description: Username dell'utente
+        roles:
+          type: array
+          items:
+            type: string
+          description: Lista dei ruoli associati all'utente
+
+    Cliente:
+      type: object
+      description: Oggetto che rappresenta il cliente
+      properties:
+        id:
+          type: integer
+          format: int32
+          description: L'id sulla tabella
+        nome:
+          type: string
+          description: Il nome del cliente
+
+    ListaStatoJobRequest:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          description: Numero di pagina richiesto
+        limit:
+          type: integer
+          format: int32
+          description: Numero di elementi per pagina richiesto
+        ordine:
+          type: string
+          description: Ordinamento ASCENDENTE o DISCENDENTE
+        campoDaOrdinare:
+          type: string
+          description: Il campo per cui si deve fare l'ordinamento
+        stato:
+          type: string
+          description: Filtro stato del job

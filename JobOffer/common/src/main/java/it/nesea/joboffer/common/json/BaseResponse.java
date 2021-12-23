@@ -1,4 +1,4 @@
-package it.nesea.joboffer.gateway.util;
+package it.nesea.joboffer.common.json;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,7 +1,11 @@
 package it.nesea.joboffer.gateway.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.util.JSONPObject;
 import it.nesea.joboffer.common.SecurityConfig;
+import it.nesea.joboffer.common.json.ErrorResponse;
 import lombok.AllArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -16,9 +20,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @AllArgsConstructor
@@ -112,10 +114,18 @@ public class SecurityFilter implements GlobalFilter {
         return true;
     }
 
+    @SneakyThrows
     private Mono<Void> onError(ServerWebExchange exchange, HttpStatus httpStatus) {
+
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(httpStatus);
-        byte[] bytes = "UNAUTHORIZED".getBytes(StandardCharsets.UTF_8);
+        response.getHeaders().add("Content-Type", "application/json");
+
+        ErrorResponse errorResponse = new ErrorResponse("Unauthorized", Collections.emptyList());
+        ObjectMapper objectMapper = new ObjectMapper();
+        String json = objectMapper.writeValueAsString(errorResponse);
+        log.trace(json);
+        byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
         DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
         return response.writeWith(Flux.just(buffer));
     }

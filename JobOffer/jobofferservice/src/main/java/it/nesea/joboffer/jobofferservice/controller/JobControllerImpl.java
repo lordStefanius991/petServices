@@ -45,6 +45,7 @@ public class JobControllerImpl implements JobController{
     public ResponseEntity<ListaClientiResponse> getAllClienti() {
         ListaClientiResponse response = new ListaClientiResponse();
         response.setListaClienti(jobService.getAllClienti());
+        response.setMessage("OK");
         return ResponseEntity.ok(response);
     }
 

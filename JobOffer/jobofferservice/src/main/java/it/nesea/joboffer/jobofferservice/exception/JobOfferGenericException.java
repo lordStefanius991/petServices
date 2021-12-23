@@ -1,6 +1,6 @@
 package it.nesea.joboffer.jobofferservice.exception;
 
-import it.nesea.joboffer.jobofferservice.controller.response.ErrorResponse;
+import it.nesea.joboffer.common.json.ErrorResponse;
 import lombok.Getter;
 import lombok.Setter;
 

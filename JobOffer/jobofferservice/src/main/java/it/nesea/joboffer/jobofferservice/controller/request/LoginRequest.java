@@ -9,7 +9,7 @@ import javax.validation.constraints.NotNull;
 @Getter
 @Setter
 @ToString(exclude = "password")
-public class LoginRequest {
+public class LoginRequest extends BaseRequest{
 
     @NotNull(message = "priorita.notnull")
     private String username;
