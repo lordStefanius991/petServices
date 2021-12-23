@@ -8,7 +8,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public class DettagliJobResponse {
+public class DettagliJobResponse extends BaseResponse{
 
     private JobDTO jobDTO;
 

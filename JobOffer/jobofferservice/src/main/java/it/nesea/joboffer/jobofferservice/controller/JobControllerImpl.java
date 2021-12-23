@@ -2,20 +2,16 @@ package it.nesea.joboffer.jobofferservice.controller;
 
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.LoginRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ModificaJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.*;
-import it.nesea.joboffer.jobofferservice.database.model.User;
 import it.nesea.joboffer.jobofferservice.service.JobService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
-import java.util.Optional;
 
 @Slf4j
 @AllArgsConstructor
@@ -73,6 +69,15 @@ public class JobControllerImpl implements JobController{
     public ResponseEntity<DettagliJobResponse> dettagliJob(Integer jobId) {
         DettagliJobResponse response = new DettagliJobResponse();
         response.setJobDTO(jobService.getDetatagliJob(jobId));
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<ListaLocalitaResponse> getAllLocalita() {
+        ListaLocalitaResponse response = new ListaLocalitaResponse();
+        response.setListaLocalita(jobService.getAllLocalita());
+        response.setMessage("OK");
         return ResponseEntity.ok(response);
     }
 

@@ -1,0 +1,15 @@
+package it.nesea.joboffer.jobofferservice.controller.response;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+import java.util.List;
+
+@Getter
+@Setter
+@ToString
+public class ListaLocalitaResponse extends BaseResponse{
+
+    private List<String> listaLocalita;
+}

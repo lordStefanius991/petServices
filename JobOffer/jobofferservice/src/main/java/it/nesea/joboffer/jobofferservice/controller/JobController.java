@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.LoginRequest;
 import it.nesea.joboffer.jobofferservice.controller.request.ModificaJobRequest;
 import it.nesea.joboffer.jobofferservice.controller.response.*;
 import org.springframework.http.MediaType;
@@ -53,7 +52,7 @@ public interface JobController {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
             @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
-    @PostMapping(value = "/listaclienti", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping (value = "/listaclienti", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaClientiResponse> getAllClienti();
 
     @Operation(summary = "${modifica.summary}", description = "${modifica.description}")
@@ -89,4 +88,15 @@ public interface JobController {
     @GetMapping(value = "/dettagliJob", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<DettagliJobResponse> dettagliJob(@RequestParam(value = "jobId") Integer jobId);
 
+    @Operation(summary = "${listalocalita.summary}", description = "${listalocalita.description}")
+    @ApiResponses(value = { @ApiResponse(responseCode = "200", description = "OK", content = {
+            @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ListaLocalitaResponse.class)) }),
+            @ApiResponse(responseCode = "400", description = "BAD REQUEST", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "401", description = "UNAUTHORIZED", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }),
+            @ApiResponse(responseCode = "500", description = "INTERNAL SERVER ERROR", content = {
+                    @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ErrorResponse.class)) }) })
+    @GetMapping (value = "/listalocalita", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaLocalitaResponse> getAllLocalita();
 }

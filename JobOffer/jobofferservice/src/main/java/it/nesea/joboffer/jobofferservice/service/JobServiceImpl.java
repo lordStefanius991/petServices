@@ -3,6 +3,7 @@ package it.nesea.joboffer.jobofferservice.service;
 import it.nesea.joboffer.jobofferservice.database.model.*;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.LocalitaRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.UserRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
@@ -31,6 +32,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     private JobMapper jobMapper;
     private ClienteRepository clienteRepository;
     private UserRepository userRepository;
+    private LocalitaRepository localitaRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
 
@@ -197,6 +199,16 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             jobDTO = jobMapper.toDto(jobOpt.get());
         }
         return jobDTO;
+    }
+
+    @Override
+    public List<String> getAllLocalita() {
+        List<Localita> lista = localitaRepository.findAll();
+        List<String> listaNomiLocalita = new ArrayList<>();
+        lista.forEach(l -> {
+           listaNomiLocalita.add(l.getNome().trim());
+        });
+        return listaNomiLocalita;
     }
 
 }
