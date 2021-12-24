@@ -16,9 +16,6 @@ springdoc:
     url: /openapi.yaml
 
 ---
-server:
-  port: 8080
-
 spring:
   config:
     activate:
@@ -39,6 +36,7 @@ spring:
           uri: http://localhost:8081
           predicates:
             - Path=/jobofferservice/**
+          
 
 logging:
   config: file:${CONF_PATH}/logback-gateway-spring.xml
@@ -64,8 +62,8 @@ spring:
             allowedMethods: "*"
             allowedHeaders: "*"
       routes:
-        - id: jobofferservice
-          uri: http://localhost:8081
+        - id: job
+          uri: http://${JOBOFFERSERVICE_NAME}:8080
           predicates:
             - Path=/jobofferservice/**
 
