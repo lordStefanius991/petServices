@@ -3,6 +3,7 @@ package it.nesea.joboffer.jobofferservice.service;
 import it.nesea.joboffer.jobofferservice.database.model.*;
 import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.JobStatoRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.LocalitaRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -33,6 +33,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     private JobMapper jobMapper;
     private ClienteRepository clienteRepository;
     private LocalitaRepository localitaRepository;
+    private JobStatoRepository jobStatoRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
 
@@ -210,6 +211,14 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<String> listaNomiLocalita = new ArrayList<>();
         lista.forEach(l -> listaNomiLocalita.add(l.getNome().trim()));
         return listaNomiLocalita;
+    }
+
+    @Override
+    public List<String> getAllStati() {
+        List<JobStato> lista = jobStatoRepository.findAll();
+        List<String> listaCodiciStato = new ArrayList<>();
+        lista.forEach(ls -> listaCodiciStato.add(ls.getId()));
+        return listaCodiciStato;
     }
 
 }

@@ -33,4 +33,7 @@ public interface JobController {
 
     @GetMapping (value = "/listalocalita", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaLocalitaResponse> getAllLocalita();
+
+    @GetMapping (value = "/listastati", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaStatiResponse> getAllJobStato();
 }

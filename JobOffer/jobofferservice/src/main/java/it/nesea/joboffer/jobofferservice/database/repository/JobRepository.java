@@ -9,7 +9,8 @@ import java.util.Optional;
 
 public interface JobRepository extends MongoRepository<Job, String> {
 
-    Page<Job> findByStato(String stato, Pageable pageable);
+//    @Query(value="{ 'jobStato.$id' : ?0 }")
+    Page<Job> findByStato(String id, Pageable pageable);
 
     Optional<Job> findByJobId(Integer jobId);
 

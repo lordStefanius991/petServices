@@ -14,4 +14,6 @@ public interface JobService {
     void cancellaJob(Integer jobId);
     JobDTO getDetatagliJob(Integer jobId);
     List<String> getAllLocalita();
+
+    List<String> getAllStati();
 }

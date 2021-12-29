@@ -82,4 +82,13 @@ public class JobControllerImpl implements JobController{
         return ResponseEntity.ok(response);
     }
 
+    @Override
+    public ResponseEntity<ListaStatiResponse> getAllJobStato() {
+        ListaStatiResponse response = new ListaStatiResponse();
+        response.setStati(jobService.getAllStati());
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+
 }
