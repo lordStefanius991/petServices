@@ -303,8 +303,29 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-        401:
-          description: "KO - UNAUTHORIZED"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/listastati:
+    get:
+      tags:
+        - "Gestione Job API"
+      operationId: getAllJobStato
+      summary: Lista stati
+      description: Lista stati
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaStatiResponse"
+        400:
+          description: "BAD REQUEST"
           content:
             application/json:
               schema:
@@ -347,6 +368,16 @@ components:
               items:
                 type: string
 
+    ListaStatiResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            stati:
+              type: array
+              items:
+                type: string
+
     LoginRequest:
       allOf:
         - $ref: '#/components/schemas/BaseRequest'
@@ -359,7 +390,7 @@ components:
 
     ModificaJobRequest:
       allOf:
-        - $ref: '#/components/schemas/BaseRequest'
+        - $ref: '#/components/schemas/InsertJobRequest'
         - type: object
           properties:
             jobId:
