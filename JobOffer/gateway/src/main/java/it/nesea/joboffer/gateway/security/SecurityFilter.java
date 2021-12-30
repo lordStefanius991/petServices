@@ -71,7 +71,7 @@ public class SecurityFilter implements GlobalFilter {
             return this.onError(exchange, HttpStatus.UNAUTHORIZED);
         }
 
-        ServerHttpRequest mutatedRequest = exchange.getRequest().mutate().header("user", username).build();
+        ServerHttpRequest mutatedRequest = exchange.getRequest().mutate().header("__User-Id", username).build();
         ServerWebExchange mutatedExchange = exchange.mutate().request(mutatedRequest).build();
         return chain.filter(mutatedExchange);
     }

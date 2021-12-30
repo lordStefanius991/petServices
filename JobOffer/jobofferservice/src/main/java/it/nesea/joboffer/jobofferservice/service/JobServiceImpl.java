@@ -40,7 +40,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public void insertJob(JobData jobData) {
 
-        String user = request.getHeader("user");
+        String user = request.getHeader("__User-Id");
         log.debug("Utente autenticato: {}", user);
 
         validazioniDate(jobData);
