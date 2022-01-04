@@ -30,6 +30,5 @@ public class FiguraProfessionale {
     private Integer tariffaMax;
 
     private Set<RisorsaPresentata> risorsaPresentata;
-    private String validata;
 
 }

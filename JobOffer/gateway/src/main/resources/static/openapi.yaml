@@ -668,7 +668,7 @@ components:
         costo:
           type: integer
           format: int32
-        conferma:
+        validata:
           type: string
 
     Localita:
