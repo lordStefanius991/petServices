@@ -44,7 +44,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         log.debug("Utente autenticato: {}", user);
 
         validazioniDate(jobData);
-
+        validazioneTariffe(jobData);
         Job newjob = new Job();
 
         newjob.setJobId(jobRepository.findAll().size() + 1);
@@ -88,21 +88,21 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         }
     }
 
-    private String validazioneCosto(JobData jobData) {
+    private String validazioneTariffe(JobData jobData) {
         if(!jobData.getListaFigureProfessionali().isEmpty()) {
             List<FiguraProfessionale> figureProfessionali = new ArrayList<>(jobData.getListaFigureProfessionali());
             for (FiguraProfessionale f: figureProfessionali) {
                 if (f.getTariffaMin() > f.getTariffaMax()) {
                     validationError(env.getProperty("tariffe.noncoerenti"), HttpStatus.BAD_REQUEST.value());
                 }
-                String costo = confontoTariffe(f);
-                if (costo != null) return costo;
+                String confrontoCostoTariffa = confontoCostoTariffe(f);
+                if (confrontoCostoTariffa != null) return confrontoCostoTariffa;
             }
         }
         return "NOWARNING";
     }
 
-    private String confontoTariffe(FiguraProfessionale f) {
+    private String confontoCostoTariffe(FiguraProfessionale f) {
         if (!f.getRisorsaPresentata().isEmpty()) {
             List<RisorsaPresentata> risorsePresentate = new ArrayList<>(f.getRisorsaPresentata());
             for (RisorsaPresentata r : risorsePresentate) {
@@ -151,7 +151,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public String modifica(JobData jobData, Integer jobId, String stato) {
         validazioniDate(jobData);
-        String warning = validazioneCosto(jobData);
+        String warning = validazioneTariffe(jobData);
         Optional<Job> jobOtp = jobRepository.findByJobId(jobId);
         if (jobOtp.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
