@@ -4,6 +4,7 @@ import lombok.*;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 @ToString
 @Getter
@@ -12,7 +13,11 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 public class RisorsaPresentata {
 
+    @Size(min=1, message = "nomerisorsa.obbligatorio")
+    @NotNull(message = "nomerisorsa.obbligatorio")
     private String nome;
+    @Size(min=1, message = "cognomerisorsa.obbligatorio")
+    @NotNull(message = "cognomerisorsa.obbligatorio")
     private String cognome;
     @Min(value = 0, message = "valorenegativo.nonpossibile")
     @NotNull(message = "costo.notnull")
