@@ -49,6 +49,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
+        // newjob.setDataModifica(newjob.getApertura());
         newjob.setScadenza(jobData.getScadenza());
         newjob.setPriorita(jobData.getPriorita());
         newjob.setInizioAttivita(jobData.getInizioAttivita());
@@ -92,7 +93,11 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         if(!jobData.getListaFigureProfessionali().isEmpty()) {
             List<FiguraProfessionale> figureProfessionali = new ArrayList<>(jobData.getListaFigureProfessionali());
             for (FiguraProfessionale f: figureProfessionali) {
-                if (f.getTariffaMin() > f.getTariffaMax()) {
+
+                if (f.getTariffaMin() == null) {
+                    log.debug("FUNZIONAAAA !!!!!!!!!!!!!!!!!!!!!!!" + String.valueOf(f.getTariffaMin()));
+                }
+                if (f.getTariffaMin() != null && f.getTariffaMax() != null && f.getTariffaMin() > f.getTariffaMax()) {
                     validationError(env.getProperty("tariffe.noncoerenti"), HttpStatus.BAD_REQUEST.value());
                 }
                 String confrontoCostoTariffa = confontoCostoTariffe(f);
@@ -106,10 +111,10 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         if (!f.getRisorsaPresentata().isEmpty()) {
             List<RisorsaPresentata> risorsePresentate = new ArrayList<>(f.getRisorsaPresentata());
             for (RisorsaPresentata r : risorsePresentate) {
-                if (r.getCosto() < f.getTariffaMin()) {
+                if (f.getTariffaMin() != null && r.getCosto() < f.getTariffaMin()) {
                     return "COSTOBASSO";
                 }
-                if (r.getCosto() > f.getTariffaMax()) {
+                if (f.getTariffaMax() != null && r.getCosto() > f.getTariffaMax()) {
                     return "COSTOELEVATO";
                 }
             }
@@ -157,7 +162,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
             Job job = jobOtp.get();
-            job.setDescrizioneProgetto(jobData.getDescrizioneProgetto() != null ? jobData.getDescrizioneProgetto() : job.getDescrizioneProgetto());
+            job.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
             job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
             job.setPm(jobData.getPm() != null ? jobData.getPm() : job.getPm());
             job.setRisorseRichieste(jobData.getRisorseRichieste() != null ? jobData.getRisorseRichieste() : job.getRisorseRichieste());
@@ -167,6 +172,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
                 clienteRepository.insert(jobData.getCliente());
             }
             job.setCliente(jobData.getCliente() != null ? jobData.getCliente() : job.getCliente());
+            job.setNote(jobData.getNote());
             job.setStato(stato);
             jobRepository.save(job);
         }

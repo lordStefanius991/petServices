@@ -4,6 +4,7 @@ import lombok.*;
 
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 @ToString
@@ -15,9 +16,11 @@ public class RisorsaPresentata {
 
     @Size(min=1, message = "nomerisorsa.obbligatorio")
     @NotNull(message = "nomerisorsa.obbligatorio")
+    @Pattern(regexp = "(^[A-Z]{1})([a-zA-Z' àèìòù]*)")
     private String nome;
     @Size(min=1, message = "cognomerisorsa.obbligatorio")
     @NotNull(message = "cognomerisorsa.obbligatorio")
+    @Pattern(regexp = "(^[A-Z]{1})([a-zA-Z' àèìòù]*)")
     private String cognome;
     @Min(value = 0, message = "valorenegativo.nonpossibile")
     @NotNull(message = "costo.notnull")

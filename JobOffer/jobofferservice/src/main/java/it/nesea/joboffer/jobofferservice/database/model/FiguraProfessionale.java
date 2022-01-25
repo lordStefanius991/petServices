@@ -3,8 +3,8 @@ package it.nesea.joboffer.jobofferservice.database.model;
 import lombok.*;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.PositiveOrZero;
 import java.util.Set;
 
 @ToString
@@ -28,9 +28,9 @@ public class FiguraProfessionale {
     private String localita;
 
     private String modalita;
-    @Min(value = 0, message = "valorenegativo.nonpossibile")
+    @PositiveOrZero(message = "valorenegativo.nonpossibile")
     private Integer tariffaMin;
-    @Min(value = 0, message = "valorenegativo.nonpossibile")
+    @PositiveOrZero(message = "valorenegativo.nonpossibile")
     private Integer tariffaMax;
     @Valid
     private Set<RisorsaPresentata> risorsaPresentata;
