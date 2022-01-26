@@ -24,13 +24,10 @@ public class JobDTO {
     private String pm;
     private String descrizioneProgetto;
     private Integer risorseRichieste;
-
     private String figura;
     private Set<FiguraProfessionale> listaFigureProfessionali;
-
     private String note;
     private String stato;
-
     private LocalDate dataModifica;
 
 }
