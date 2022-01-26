@@ -651,8 +651,6 @@ components:
         tariffaMax:
           type: integer
           format: int32
-        validata:
-          type: string
         risorsaPresentata:
           type: array
           items:
