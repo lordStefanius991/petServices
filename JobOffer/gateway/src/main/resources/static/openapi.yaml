@@ -568,6 +568,12 @@ components:
         dataModifica:
           type: string
           format: date-time
+        totRisorsePresentate:
+          type: integer
+          format: int32
+        totRisorseValidate:
+          type: integer
+          format: int32
 
     Job:
       type: object
