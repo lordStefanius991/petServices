@@ -94,9 +94,6 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             List<FiguraProfessionale> figureProfessionali = new ArrayList<>(jobData.getListaFigureProfessionali());
             for (FiguraProfessionale f: figureProfessionali) {
 
-                if (f.getTariffaMin() == null) {
-                    log.debug("FUNZIONAAAA !!!!!!!!!!!!!!!!!!!!!!!" + String.valueOf(f.getTariffaMin()));
-                }
                 if (f.getTariffaMin() != null && f.getTariffaMax() != null && f.getTariffaMin() > f.getTariffaMax()) {
                     validationError(env.getProperty("tariffe.noncoerenti"), HttpStatus.BAD_REQUEST.value());
                 }
@@ -138,10 +135,13 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
+        contRisPresentateRisValidate(jobDTOList);
         jobListBO.setListDTO(jobDTOList);
 
         jobListBO.setTotalElements(jobPage.getTotalElements());
         jobListBO.setTotalPages(jobPage.getTotalPages());
+
+
         return jobListBO;
     }
 
@@ -225,6 +225,23 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<String> listaCodiciStato = new ArrayList<>();
         lista.forEach(ls -> listaCodiciStato.add(ls.getId()));
         return listaCodiciStato;
+    }
+
+    public void contRisPresentateRisValidate(List<JobDTO> jobDTOList) {
+        log.debug("QUI CONTEGGIO LE RISORSE PRESENTATE E VALIDATE");
+
+        for (JobDTO j : jobDTOList) {
+            int totRisorsePresentate = 0;
+            int totRisorseValidate = 0;
+            List<FiguraProfessionale> figureProfessionali = new ArrayList<>(j.getListaFigureProfessionali());
+            for (FiguraProfessionale f : figureProfessionali) {
+                totRisorsePresentate += f.getRisorsaPresentata().size();
+                totRisorseValidate += (int) f.getRisorsaPresentata().stream().filter(
+                        risorsaPresentata -> "SI".equals(risorsaPresentata.getValidata())).count();
+            }
+            j.setTotRisorsePresentate(totRisorsePresentate);
+            j.setTotRisorseValidate(totRisorseValidate);
+        }
     }
 
 }

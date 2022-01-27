@@ -30,4 +30,7 @@ public class JobDTO {
     private String stato;
     private LocalDate dataModifica;
 
+    private int totRisorsePresentate;
+    private int totRisorseValidate;
+
 }
