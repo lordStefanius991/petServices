@@ -17,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,10 +52,10 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
         newjob.setDataModifica(newjob.getApertura());
-        newjob.setScadenza(jobData.getScadenza());
+        newjob.setScadenza(jobData.getScadenzaLD());
         newjob.setPriorita(jobData.getPriorita());
-        newjob.setInizioAttivita(jobData.getInizioAttivita());
-        newjob.setFineAttivita(jobData.getFineAttivita());
+        newjob.setInizioAttivita(jobData.getInizioAttivitaLD());
+        newjob.setFineAttivita(jobData.getFineAttivitaLD());
         Cliente cliente = new Cliente();
         cliente.setId(jobData.getCliente().getId());
         cliente.setNome(jobData.getCliente().getNome().toUpperCase());
@@ -73,6 +75,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     private void validazioniDate(JobData jobData) {
+
+        trasformDates(jobData);
+
         List<FiguraProfessionale> listaFig = new ArrayList<>(jobData.getListaFigureProfessionali());
         listaFig.forEach(f -> {
             if (f.getSeniority() == null && f.getAnniEsperienza() == null) {
@@ -80,12 +85,32 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             }
         });
 
-        if (jobData.getInizioAttivita() != null && jobData.getFineAttivita() != null
-                && jobData.getInizioAttivita().isAfter(jobData.getFineAttivita())) {
+        if (jobData.getInizioAttivitaLD() != null && jobData.getFineAttivitaLD() != null
+                && jobData.getInizioAttivitaLD().isAfter(jobData.getFineAttivitaLD())) {
             validationError(env.getProperty("iniziofineattivita.noncoerenti"), HttpStatus.BAD_REQUEST.value());
         }
-        if (jobData.getScadenza() != null && LocalDate.now().isAfter(jobData.getScadenza())) {
+        if (jobData.getScadenzaLD() != null && LocalDate.now().isAfter(jobData.getScadenzaLD())) {
             validationError(env.getProperty("aperturascadenza.noncoerenti"), HttpStatus.BAD_REQUEST.value());
+        }
+    }
+
+    private void trasformDates(JobData jobData) {
+        try {
+            jobData.setScadenzaLD(LocalDate.parse(jobData.getScadenza()));
+        } catch (Exception ex) {
+            validationError(env.getProperty("data.scadenza.non.corretta"), HttpStatus.BAD_REQUEST.value());
+        }
+
+        try {
+            jobData.setInizioAttivitaLD(LocalDate.parse(jobData.getInizioAttivita()));
+        } catch (Exception ex) {
+            validationError(env.getProperty("data.inizio.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
+        }
+
+        try {
+            jobData.setFineAttivitaLD(LocalDate.parse(jobData.getFineAttivita()));
+        } catch (Exception ex) {
+            validationError(env.getProperty("data.fine.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
         }
     }
 
@@ -196,9 +221,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     private void setDate(JobData jobData, Job job) {
-        job.setScadenza(jobData.getScadenza() != null ? jobData.getScadenza() : job.getScadenza());
-        job.setInizioAttivita(jobData.getInizioAttivita() != null ? jobData.getInizioAttivita() : job.getInizioAttivita());
-        job.setFineAttivita(jobData.getFineAttivita() != null ? jobData.getFineAttivita() : job.getFineAttivita());
+        job.setScadenza(jobData.getScadenzaLD() != null ? jobData.getScadenzaLD() : job.getScadenza());
+        job.setInizioAttivita(jobData.getInizioAttivitaLD() != null ? jobData.getInizioAttivitaLD() : job.getInizioAttivita());
+        job.setFineAttivita(jobData.getFineAttivitaLD() != null ? jobData.getFineAttivitaLD() : job.getFineAttivita());
         job.setDataModifica(LocalDate.now());
     }
 

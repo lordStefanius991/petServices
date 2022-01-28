@@ -1,5 +1,6 @@
 package it.nesea.joboffer.jobofferservice.service;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
 import it.nesea.joboffer.jobofferservice.database.model.FiguraProfessionale;
 import lombok.Getter;
@@ -15,14 +16,24 @@ import java.util.Set;
 @Setter
 public class JobData {
 
-    private LocalDate scadenza;
+    private String scadenza;
+
+    @JsonIgnore
+    private LocalDate scadenzaLD;
+
 
     @NotNull(message = "priorita.notnull")
     private String priorita;
 
-    private LocalDate inizioAttivita;
+    private String inizioAttivita;
 
-    private LocalDate fineAttivita;
+    @JsonIgnore
+    private LocalDate inizioAttivitaLD;
+
+    private String fineAttivita;
+
+    @JsonIgnore
+    private LocalDate fineAttivitaLD;
 
     @NotNull(message = "cliente.notnull")
     @Valid
@@ -43,5 +54,7 @@ public class JobData {
     private Set<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;
+
+
 
 }

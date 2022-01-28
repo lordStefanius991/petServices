@@ -497,15 +497,12 @@ components:
       properties:
         scadenza:
           type: string
-          format: date-time
         priorita:
           type: string
         inizioAttivita:
           type: string
-          format: date-time
         fineAttivita:
           type: string
-          format: date-time
         cliente:
           $ref: "#/components/schemas/Cliente"
         pm:
