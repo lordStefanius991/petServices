@@ -671,6 +671,8 @@ components:
           format: int32
         validata:
           type: string
+        feedback:
+          type: string
 
     Localita:
       type: object

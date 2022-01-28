@@ -8,8 +8,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.Optional;
 
 public interface JobRepository extends MongoRepository<Job, String> {
-
-//    @Query(value="{ 'jobStato.$id' : ?0 }")
+    
     Page<Job> findByStato(String id, Pageable pageable);
 
     Optional<Job> findByJobId(Integer jobId);

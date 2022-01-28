@@ -25,4 +25,5 @@ public class RisorsaPresentata {
     @NotNull(message = "costo.notnull")
     private Integer costo;
     private String validata;
+    private String feedback;
 }
