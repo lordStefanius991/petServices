@@ -49,7 +49,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
-        // newjob.setDataModifica(newjob.getApertura());
+        newjob.setDataModifica(newjob.getApertura());
         newjob.setScadenza(jobData.getScadenza());
         newjob.setPriorita(jobData.getPriorita());
         newjob.setInizioAttivita(jobData.getInizioAttivita());
@@ -90,9 +90,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     private String validazioneTariffe(JobData jobData) {
-        if(!jobData.getListaFigureProfessionali().isEmpty()) {
+        if (!jobData.getListaFigureProfessionali().isEmpty()) {
             List<FiguraProfessionale> figureProfessionali = new ArrayList<>(jobData.getListaFigureProfessionali());
-            for (FiguraProfessionale f: figureProfessionali) {
+            for (FiguraProfessionale f : figureProfessionali) {
 
                 if (f.getTariffaMin() != null && f.getTariffaMax() != null && f.getTariffaMin() > f.getTariffaMax()) {
                     validationError(env.getProperty("tariffe.noncoerenti"), HttpStatus.BAD_REQUEST.value());
@@ -123,11 +123,8 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare) {
         log.debug("Recupero la lista dei job aperti o chiusi");
 
-        campoDaOrdinare = campoDaOrdinare == null ? "jobId" : campoDaOrdinare;
-        if(ordine == null || (!ordine.equals("ASC") && !ordine.equals("DESC"))) {
-            ordine = "ASC";
-        }
-        Sort sort = Sort.by(Sort.Direction.valueOf(ordine), campoDaOrdinare);
+        List<Sort.Order> orders = getOrders(ordine, campoDaOrdinare);
+        Sort sort = Sort.by(orders);
         List<JobDTO> jobDTOList;
         JobListBO jobListBO = new JobListBO();
         Pageable p = PageRequest.of(page - 1, limit, sort);
@@ -143,6 +140,25 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
 
         return jobListBO;
+    }
+
+    private List<Sort.Order> getOrders(String ordine, String campoDaOrdinare) {
+        List<Sort.Order> orders = new ArrayList<>();
+        if (campoDaOrdinare == null) {
+            orders.add(Sort.Order.desc("dataModifica"));
+        } else {
+            if ("DESC".equals(ordine)) {
+                orders.add(Sort.Order.desc(campoDaOrdinare));
+
+            } else {
+                orders.add(Sort.Order.asc(campoDaOrdinare));
+            }
+        }
+        if (!"jobId".equals(campoDaOrdinare)) {
+            orders.add(Sort.Order.asc("jobId"));
+        }
+
+        return orders;
     }
 
     @Override
@@ -176,7 +192,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             job.setStato(stato);
             jobRepository.save(job);
         }
-    return warning;
+        return warning;
     }
 
     private void setDate(JobData jobData, Job job) {
