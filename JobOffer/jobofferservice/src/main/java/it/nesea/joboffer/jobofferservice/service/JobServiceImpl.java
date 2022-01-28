@@ -95,23 +95,30 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     private void trasformDates(JobData jobData) {
-        try {
-            jobData.setScadenzaLD(LocalDate.parse(jobData.getScadenza()));
-        } catch (Exception ex) {
-            validationError(env.getProperty("data.scadenza.non.corretta"), HttpStatus.BAD_REQUEST.value());
+        if (jobData.getScadenza() != null && !jobData.getScadenza().isEmpty()) {
+            try {
+                jobData.setScadenzaLD(LocalDate.parse(jobData.getScadenza()));
+            } catch (Exception ex) {
+                validationError(env.getProperty("data.scadenza.non.corretta"), HttpStatus.BAD_REQUEST.value());
+            }
         }
 
-        try {
-            jobData.setInizioAttivitaLD(LocalDate.parse(jobData.getInizioAttivita()));
-        } catch (Exception ex) {
-            validationError(env.getProperty("data.inizio.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
+        if (jobData.getInizioAttivita() != null && !jobData.getInizioAttivita().isEmpty()) {
+            try {
+                jobData.setInizioAttivitaLD(LocalDate.parse(jobData.getInizioAttivita()));
+            } catch (Exception ex) {
+                validationError(env.getProperty("data.inizio.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
+            }
         }
 
-        try {
-            jobData.setFineAttivitaLD(LocalDate.parse(jobData.getFineAttivita()));
-        } catch (Exception ex) {
-            validationError(env.getProperty("data.fine.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
+        if (jobData.getFineAttivita() != null && !jobData.getFineAttivita().isEmpty()) {
+            try {
+                jobData.setFineAttivitaLD(LocalDate.parse(jobData.getFineAttivita()));
+            } catch (Exception ex) {
+                validationError(env.getProperty("data.fine.attivita.non.corretta"), HttpStatus.BAD_REQUEST.value());
+            }
         }
+
     }
 
     private String validazioneTariffe(JobData jobData) {
