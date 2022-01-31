@@ -6,6 +6,7 @@ import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.JobStatoRepository;
 import it.nesea.joboffer.jobofferservice.database.repository.LocalitaRepository;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
+import it.nesea.joboffer.jobofferservice.service.dto.JobFilterData;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +18,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -152,7 +151,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     @Override
-    public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare) {
+    public JobListBO getStatoJob(String stato, Integer page, Integer limit, String ordine, String campoDaOrdinare, JobFilterData jobFilterData) {
         log.debug("Recupero la lista dei job aperti o chiusi");
 
         List<Sort.Order> orders = getOrders(ordine, campoDaOrdinare);
@@ -160,8 +159,11 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<JobDTO> jobDTOList;
         JobListBO jobListBO = new JobListBO();
         Pageable p = PageRequest.of(page - 1, limit, sort);
-        Page<Job> jobPage = jobRepository.findByStato(stato, p);
-
+       // Page<Job> jobPage = jobRepository.findByStato(stato, p);
+        log.debug("CHIAMO IL REPOSITORY CUSTOM ");
+        Page<Job> jobPage = jobRepository.findJobByFilter(stato, jobFilterData, p);
+        log.debug("GRANDEZZA PAGE TROVATA CUSTOM {}", jobPage.getSize());
+        jobPage.forEach(j -> { log.debug("dentro la page di ritorno {}", j.getJobId());});
         jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
         contRisPresentateRisValidate(jobDTOList);

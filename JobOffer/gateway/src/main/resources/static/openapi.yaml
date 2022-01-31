@@ -735,3 +735,21 @@ components:
         stato:
           type: string
           description: Filtro stato del job
+        jobFilterData:
+          $ref: "#/components/schemas/JobFilterData"
+
+    JobFilterData:
+      type: object
+      description: Oggetto che rappresenta i filtri di entrata
+      properties:
+        figura:
+          type: string
+          description: Tipologia di figura professionale ricercata
+        priorita:
+          type: string
+          description: Priorita' del job ricercata
+        knowHow:
+          type: array
+          items:
+            type: string
+          description: Lista dei knowHow ricercati

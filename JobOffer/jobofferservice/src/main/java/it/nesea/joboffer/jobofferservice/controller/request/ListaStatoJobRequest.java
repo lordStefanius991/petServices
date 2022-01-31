@@ -1,5 +1,6 @@
 package it.nesea.joboffer.jobofferservice.controller.request;
 
+import it.nesea.joboffer.jobofferservice.service.dto.JobFilterData;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -24,4 +25,5 @@ public class ListaStatoJobRequest {
     private String campoDaOrdinare;
 
     private String stato;
+    private JobFilterData jobFilterData;
 }

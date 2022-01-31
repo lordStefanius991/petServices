@@ -36,7 +36,8 @@ public class JobControllerImpl implements JobController{
                 listaStatoJobRequest.getPage(),
                 listaStatoJobRequest.getLimit(),
                 listaStatoJobRequest.getOrdine(),
-                listaStatoJobRequest.getCampoDaOrdinare()));
+                listaStatoJobRequest.getCampoDaOrdinare(),
+                listaStatoJobRequest.getJobFilterData()));
         response.setMessage("OK");
         return ResponseEntity.ok(response);
     }
