@@ -23,12 +23,10 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
 
     @Override
     public Page<Job> findJobByFilter(String stato, JobFilterData jobFilterData, Pageable pageable) {
-        log.debug("{}", jobFilterData.getKnowHow().size());
         Query query = new Query();
         List<Criteria> filtri = new ArrayList<>();
 
         if(jobFilterData.getPriorita() != null && !jobFilterData.getPriorita().isEmpty()) {
-            log.debug("STO VALORIZZANDO CRITERIA CON PRIORITA !!!!!!!!");
             filtri.add(Criteria.where("priorita").is(jobFilterData.getPriorita()));
         }
         if(stato != null && !stato.isEmpty()){
@@ -41,17 +39,15 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
             filtri.add(Criteria.where("listaFigureProfessionali")
                     .elemMatch(Criteria.where("knowHow").all(jobFilterData.getKnowHow())));
         }
-        log.debug("filtri in entata {}", filtri.size());
 
         Criteria filtriInseriti = new Criteria().andOperator(filtri.toArray(new Criteria[filtri.size()]));
-        log.debug("filtri nella query {}", filtriInseriti.toString());
-        //aggiunto i filtri alla query
+
+        // Aggiungo i filtri alla query
         query.addCriteria(filtriInseriti);
-        //paginazione
+        //Aggiungo paginazione
         query.with(pageable);
 
         List<Job> jobs = mongoTemplate.find(query, Job.class);
-        log.debug("grandezza lista jobs {}", jobs.size());
 
         return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoTemplate.count(query, Job.class));
     }

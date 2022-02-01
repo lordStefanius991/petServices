@@ -159,11 +159,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<JobDTO> jobDTOList;
         JobListBO jobListBO = new JobListBO();
         Pageable p = PageRequest.of(page - 1, limit, sort);
-       // Page<Job> jobPage = jobRepository.findByStato(stato, p);
-        log.debug("CHIAMO IL REPOSITORY CUSTOM ");
         Page<Job> jobPage = jobRepository.findJobByFilter(stato, jobFilterData, p);
-        log.debug("GRANDEZZA PAGE TROVATA CUSTOM {}", jobPage.getSize());
-        jobPage.forEach(j -> { log.debug("dentro la page di ritorno {}", j.getJobId());});
         jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
         contRisPresentateRisValidate(jobDTOList);
