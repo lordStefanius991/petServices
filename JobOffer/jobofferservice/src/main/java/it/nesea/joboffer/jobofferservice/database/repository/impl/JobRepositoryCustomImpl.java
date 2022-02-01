@@ -26,18 +26,20 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
         Query query = new Query();
         List<Criteria> filtri = new ArrayList<>();
 
-        if(jobFilterData.getPriorita() != null && !jobFilterData.getPriorita().isEmpty()) {
-            filtri.add(Criteria.where("priorita").is(jobFilterData.getPriorita()));
-        }
-        if(stato != null && !stato.isEmpty()){
+        if (stato != null && !stato.isEmpty()) {
             filtri.add(Criteria.where("stato").is(stato));
         }
-        if(jobFilterData.getFigura() != null && !jobFilterData.getFigura().isEmpty()){
-            filtri.add(Criteria.where("figura").is(jobFilterData.getFigura()));
-        }
-        if(jobFilterData.getKnowHow() != null && !jobFilterData.getKnowHow().isEmpty()) {
-            filtri.add(Criteria.where("listaFigureProfessionali")
-                    .elemMatch(Criteria.where("knowHow").all(jobFilterData.getKnowHow())));
+        if (jobFilterData != null) {
+            if (jobFilterData.getPriorita() != null && !jobFilterData.getPriorita().isEmpty()) {
+                filtri.add(Criteria.where("priorita").is(jobFilterData.getPriorita()));
+            }
+            if (jobFilterData.getFigura() != null && !jobFilterData.getFigura().isEmpty()) {
+                filtri.add(Criteria.where("figura").is(jobFilterData.getFigura()));
+            }
+            if (jobFilterData.getKnowHow() != null && !jobFilterData.getKnowHow().isEmpty()) {
+                filtri.add(Criteria.where("listaFigureProfessionali")
+                        .elemMatch(Criteria.where("knowHow").all(jobFilterData.getKnowHow())));
+            }
         }
 
         Criteria filtriInseriti = new Criteria().andOperator(filtri.toArray(new Criteria[filtri.size()]));
