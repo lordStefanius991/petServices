@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 @ToString
 @Getter
@@ -42,7 +42,8 @@ public class Job {
     private Integer risorseRichieste;
 
     private String figura;
-    private Set<FiguraProfessionale> listaFigureProfessionali;
+
+    private List<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;
     private String stato;

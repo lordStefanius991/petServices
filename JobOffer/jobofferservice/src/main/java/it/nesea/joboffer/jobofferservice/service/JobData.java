@@ -10,7 +10,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 @Getter
 @Setter
@@ -51,7 +51,7 @@ public class JobData {
     private String figura;
     @NotNull(message = "figuraprofessionale.notnull")
     @Valid
-    private Set<FiguraProfessionale> listaFigureProfessionali;
+    private List<FiguraProfessionale> listaFigureProfessionali;
 
     private String note;
 
