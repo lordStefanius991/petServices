@@ -52,7 +52,8 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
         List<Job> jobs = mongoOperations.find(query, Job.class);
         log.debug("NUMERO DEI JOB NELLA LISTA TEMP JOBS" + jobs.size());
 
-        return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoOperations.count(query.limit(-1).skip(-1), Job.class));
+        return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoOperations.
+                count(query.limit(-1).skip(-1), Job.class));
     }
 
 }

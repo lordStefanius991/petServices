@@ -7,9 +7,6 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface JobMapper {
 
-//    @Mapping(target = "cliente", ignore = true)
-//    @Mapping(target = "seniority", ignore = true)
-//    @Mapping(target = "modalita", ignore = true)
     /**
      * Mapper da Job a JobDTO
      */

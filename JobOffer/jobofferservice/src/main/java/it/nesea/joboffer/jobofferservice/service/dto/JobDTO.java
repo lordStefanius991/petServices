@@ -7,7 +7,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.List;
 
 @Getter
 @Setter
@@ -25,7 +25,7 @@ public class JobDTO {
     private String descrizioneProgetto;
     private Integer risorseRichieste;
     private String figura;
-    private Set<FiguraProfessionale> listaFigureProfessionali;
+    private List<FiguraProfessionale> listaFigureProfessionali;
     private String note;
     private String stato;
     private LocalDate dataModifica;
