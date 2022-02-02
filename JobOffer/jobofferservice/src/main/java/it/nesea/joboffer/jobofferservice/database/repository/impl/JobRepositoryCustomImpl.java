@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.support.PageableExecutionUtils;
@@ -19,7 +19,7 @@ import java.util.List;
 public class JobRepositoryCustomImpl implements JobRepositoryCustom {
 
     @Autowired
-    private MongoTemplate mongoTemplate;
+    private MongoOperations mongoOperations;
 
     @Override
     public Page<Job> findJobByFilter(String stato, JobFilterData jobFilterData, Pageable pageable) {
@@ -49,9 +49,10 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
         //Aggiungo paginazione
         query.with(pageable);
 
-        List<Job> jobs = mongoTemplate.find(query, Job.class);
+        List<Job> jobs = mongoOperations.find(query, Job.class);
+        log.debug("NUMERO DEI JOB NELLA LISTA TEMP JOBS" + jobs.size());
 
-        return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoTemplate.count(query, Job.class));
+        return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoOperations.count(query.limit(-1).skip(-1), Job.class));
     }
 
 }
