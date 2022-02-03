@@ -37,8 +37,8 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
                 filtri.add(Criteria.where("figura").is(jobFilterData.getFigura()));
             }
             if (jobFilterData.getKnowHow() != null && !jobFilterData.getKnowHow().isEmpty()) {
-                filtri.add(Criteria.where("listaFigureProfessionali")
-                        .elemMatch(Criteria.where("knowHow").all(jobFilterData.getKnowHow())));
+                filtri.add(Criteria.where("listaFigureProfessionali.knowHow").
+                        in(jobFilterData.getKnowHow()));
             }
         }
 

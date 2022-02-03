@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +51,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
-        newjob.setDataModifica(newjob.getApertura());
+        newjob.setDataModifica(LocalDateTime.now());
         newjob.setScadenza(jobData.getScadenzaLD());
         newjob.setPriorita(jobData.getPriorita());
         newjob.setInizioAttivita(jobData.getInizioAttivitaLD());
@@ -183,9 +184,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             } else {
                 orders.add(Sort.Order.asc(campoDaOrdinare));
             }
-        }
-        if (!"jobId".equals(campoDaOrdinare)) {
-            orders.add(Sort.Order.asc("jobId"));
+            orders.add(Sort.Order.desc("dataModifica"));
         }
 
         return orders;
@@ -229,7 +228,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         job.setScadenza(jobData.getScadenzaLD() != null ? jobData.getScadenzaLD() : job.getScadenza());
         job.setInizioAttivita(jobData.getInizioAttivitaLD() != null ? jobData.getInizioAttivitaLD() : job.getInizioAttivita());
         job.setFineAttivita(jobData.getFineAttivitaLD() != null ? jobData.getFineAttivitaLD() : job.getFineAttivita());
-        job.setDataModifica(LocalDate.now());
+        job.setDataModifica(LocalDateTime.now());
     }
 
     @Override
@@ -238,9 +237,12 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         if (jobOpt.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
-            Job jobEliminato = jobOpt.get();
-            jobEliminato.setStato("E");
-            jobRepository.save(jobEliminato);
+            Job jobDaEliminare = jobOpt.get();
+            if (jobDaEliminare.getStato().equals("E")) {
+                validationError(env.getProperty("job.inprecedenzaeliminato"), HttpStatus.BAD_REQUEST.value());
+            }
+            jobDaEliminare.setStato("E");
+            jobRepository.save(jobDaEliminare);
         }
     }
 

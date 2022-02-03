@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @ToString
@@ -48,7 +49,6 @@ public class Job {
     private String note;
     private String stato;
 
-    private LocalDate dataModifica;
-
+    private LocalDateTime dataModifica;
 
 }
