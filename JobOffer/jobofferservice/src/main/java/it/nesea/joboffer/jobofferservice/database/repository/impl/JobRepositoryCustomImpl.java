@@ -31,7 +31,7 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
             filtri.add(Criteria.where("stato").is(stato));
         }
         if (jobFilterData != null) {
-            if (jobFilterData.getPriorita() != null) {
+            if (jobFilterData.getPriorita() != null && !jobFilterData.getPriorita().isEmpty()) {
                 filtri.add(Criteria.where("priorita").is(JobUtils.transformerPriorita(jobFilterData.getPriorita())));
             }
             if (jobFilterData.getFigura() != null && !jobFilterData.getFigura().isEmpty()) {
