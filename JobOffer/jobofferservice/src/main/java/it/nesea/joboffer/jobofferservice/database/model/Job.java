@@ -1,5 +1,6 @@
 package it.nesea.joboffer.jobofferservice.database.model;
 
+import it.nesea.joboffer.jobofferservice.service.Priorita;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -28,7 +29,7 @@ public class Job {
     @Field("scadenza")
     private LocalDate scadenza;
     @Field("priorita")
-    private String priorita;
+    private Priorita priorita;
     @Field("inizioAtt")
     private LocalDate inizioAttivita;
     @Field("fineAtt")

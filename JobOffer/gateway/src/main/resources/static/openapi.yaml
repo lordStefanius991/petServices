@@ -498,7 +498,7 @@ components:
         scadenza:
           type: string
         priorita:
-          type: string
+          $ref: "#/components/schemas/Priorita"
         inizioAttivita:
           type: string
         fineAttivita:
@@ -536,7 +536,7 @@ components:
           type: string
           format: date-time
         priorita:
-          type: string
+          $ref: "#/components/schemas/Priorita"
         inizioAttivita:
           type: string
           format: date-time
@@ -587,7 +587,7 @@ components:
           type: string
           format: date-time
         priorita:
-          type: string
+          $ref: "#/components/schemas/Priorita"
         inizioAttivita:
           type: string
           format: date-time
@@ -746,10 +746,13 @@ components:
           type: string
           description: Tipologia di figura professionale ricercata
         priorita:
-          type: string
-          description: Priorita' del job ricercata
+          $ref: "#/components/schemas/Priorita"
         knowHow:
           type: array
           items:
             type: string
           description: Lista dei knowHow ricercati
+
+    Priorita:
+      type: string
+      enum: [ALTA, MEDIA, BASSA]

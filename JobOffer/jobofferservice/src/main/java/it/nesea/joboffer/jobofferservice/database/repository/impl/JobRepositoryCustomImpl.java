@@ -2,6 +2,7 @@ package it.nesea.joboffer.jobofferservice.database.repository.impl;
 
 import it.nesea.joboffer.jobofferservice.database.model.Job;
 import it.nesea.joboffer.jobofferservice.database.repository.JobRepositoryCustom;
+import it.nesea.joboffer.jobofferservice.service.JobUtils;
 import it.nesea.joboffer.jobofferservice.service.dto.JobFilterData;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +31,8 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
             filtri.add(Criteria.where("stato").is(stato));
         }
         if (jobFilterData != null) {
-            if (jobFilterData.getPriorita() != null && !jobFilterData.getPriorita().isEmpty()) {
-                filtri.add(Criteria.where("priorita").is(jobFilterData.getPriorita()));
+            if (jobFilterData.getPriorita() != null) {
+                filtri.add(Criteria.where("priorita").is(JobUtils.transformerPriorita(jobFilterData.getPriorita())));
             }
             if (jobFilterData.getFigura() != null && !jobFilterData.getFigura().isEmpty()) {
                 filtri.add(Criteria.where("figura").is(jobFilterData.getFigura()));
@@ -50,7 +51,7 @@ public class JobRepositoryCustomImpl implements JobRepositoryCustom {
         query.with(pageable);
 
         List<Job> jobs = mongoOperations.find(query, Job.class);
-        log.debug("NUMERO DEI JOB NELLA LISTA TEMP JOBS" + jobs.size());
+        log.debug("NUMERO DEI JOB NELLA LISTA TEMP JOBS : {}", jobs);
 
         return PageableExecutionUtils.getPage(jobs, pageable, () -> mongoOperations.
                 count(query.limit(-1).skip(-1), Job.class));

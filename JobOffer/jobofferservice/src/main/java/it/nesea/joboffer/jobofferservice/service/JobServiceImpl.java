@@ -53,7 +53,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         newjob.setApertura(LocalDate.now());
         newjob.setDataModifica(LocalDateTime.now());
         newjob.setScadenza(jobData.getScadenzaLD());
-        newjob.setPriorita(jobData.getPriorita());
+        newjob.setPriorita(JobUtils.transformerPriorita(jobData.getPriorita()));
         newjob.setInizioAttivita(jobData.getInizioAttivitaLD());
         newjob.setFineAttivita(jobData.getFineAttivitaLD());
         Cliente cliente = new Cliente();
@@ -160,6 +160,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<JobDTO> jobDTOList;
         JobListBO jobListBO = new JobListBO();
         Pageable p = PageRequest.of(page - 1, limit, sort);
+
         Page<Job> jobPage = jobRepository.findJobByFilter(stato, jobFilterData, p);
         jobDTOList = jobPage.get().map(j -> jobMapper.toDto(j))
                 .collect(Collectors.toList());
@@ -211,12 +212,12 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
             job.setPm(jobData.getPm() != null ? jobData.getPm() : job.getPm());
             job.setRisorseRichieste(jobData.getRisorseRichieste() != null ? jobData.getRisorseRichieste() : job.getRisorseRichieste());
-            job.setPriorita(jobData.getPriorita() != null ? jobData.getPriorita() : job.getPriorita());
+            job.setPriorita(JobUtils.transformerPriorita(jobData.getPriorita()));
             setDate(jobData, job);
             if (clienteRepository.findByNome(jobData.getCliente().getNome()).isEmpty()) {
                 clienteRepository.insert(jobData.getCliente());
             }
-            job.setCliente(jobData.getCliente() != null ? jobData.getCliente() : job.getCliente());
+            job.setCliente(jobData.getCliente());
             job.setNote(jobData.getNote());
             job.setStato(stato);
             jobRepository.save(job);
