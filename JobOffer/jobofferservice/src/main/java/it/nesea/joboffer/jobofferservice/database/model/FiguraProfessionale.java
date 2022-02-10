@@ -3,6 +3,7 @@ package it.nesea.joboffer.jobofferservice.database.model;
 import lombok.*;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Max;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.PositiveOrZero;
 import java.util.List;
@@ -30,8 +31,10 @@ public class FiguraProfessionale {
 
     private String modalita;
     @PositiveOrZero(message = "valorenegativo.nonpossibile")
+    @Max(value = 1000, message = "tariffa.maxsuperato")
     private Integer tariffaMin;
     @PositiveOrZero(message = "valorenegativo.nonpossibile")
+    @Max(value = 1000, message = "tariffa.maxsuperato")
     private Integer tariffaMax;
     @Valid
     private List<RisorsaPresentata> risorsaPresentata;

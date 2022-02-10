@@ -63,12 +63,12 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             clienteRepository.insert(cliente);
         }
         newjob.setCliente(cliente);
-        newjob.setPm(jobData.getPm());
-        newjob.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
+        newjob.setPm(jobData.getPm().toUpperCase());
+        newjob.setDescrizioneProgetto(jobData.getDescrizioneProgetto().toUpperCase());
         newjob.setRisorseRichieste(jobData.getRisorseRichieste());
         newjob.setFigura(jobData.getFigura());
         newjob.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
-        newjob.setNote(jobData.getNote());
+        newjob.setNote(jobData.getNote().toUpperCase());
         newjob.setStato("A");
 
         jobRepository.insert(newjob);
@@ -176,17 +176,15 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
     private List<Sort.Order> getOrders(String ordine, String campoDaOrdinare) {
         List<Sort.Order> orders = new ArrayList<>();
-        if (campoDaOrdinare == null) {
-            orders.add(Sort.Order.desc("dataModifica"));
-        } else {
+        if (campoDaOrdinare != null) {
             if ("DESC".equals(ordine)) {
                 orders.add(Sort.Order.desc(campoDaOrdinare));
 
             } else {
                 orders.add(Sort.Order.asc(campoDaOrdinare));
             }
-            orders.add(Sort.Order.desc("dataModifica"));
         }
+        orders.add(Sort.Order.desc("dataModifica"));
 
         return orders;
     }
@@ -208,17 +206,18 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
             Job job = jobOtp.get();
-            job.setDescrizioneProgetto(jobData.getDescrizioneProgetto());
-            job.setListaFigureProfessionali(jobData.getListaFigureProfessionali() != null ? jobData.getListaFigureProfessionali() : job.getListaFigureProfessionali());
-            job.setPm(jobData.getPm() != null ? jobData.getPm() : job.getPm());
-            job.setRisorseRichieste(jobData.getRisorseRichieste() != null ? jobData.getRisorseRichieste() : job.getRisorseRichieste());
+            job.setDescrizioneProgetto(jobData.getDescrizioneProgetto().toUpperCase());
+            job.setFigura(jobData.getFigura());
+            job.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
+            job.setPm(jobData.getPm().toUpperCase());
+            job.setRisorseRichieste(jobData.getRisorseRichieste());
             job.setPriorita(JobUtils.transformerPriorita(jobData.getPriorita()));
             setDate(jobData, job);
             if (clienteRepository.findByNome(jobData.getCliente().getNome()).isEmpty()) {
                 clienteRepository.insert(jobData.getCliente());
             }
             job.setCliente(jobData.getCliente());
-            job.setNote(jobData.getNote());
+            job.setNote(jobData.getNote().toUpperCase());
             job.setStato(stato);
             jobRepository.save(job);
         }
@@ -226,9 +225,9 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     }
 
     private void setDate(JobData jobData, Job job) {
-        job.setScadenza(jobData.getScadenzaLD() != null ? jobData.getScadenzaLD() : job.getScadenza());
-        job.setInizioAttivita(jobData.getInizioAttivitaLD() != null ? jobData.getInizioAttivitaLD() : job.getInizioAttivita());
-        job.setFineAttivita(jobData.getFineAttivitaLD() != null ? jobData.getFineAttivitaLD() : job.getFineAttivita());
+        job.setScadenza(jobData.getScadenzaLD());
+        job.setInizioAttivita(jobData.getInizioAttivitaLD());
+        job.setFineAttivita(jobData.getFineAttivitaLD());
         job.setDataModifica(LocalDateTime.now());
     }
 

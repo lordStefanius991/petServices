@@ -9,6 +9,8 @@ import lombok.Setter;
 import javax.validation.Valid;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,7 +22,6 @@ public class JobData {
 
     @JsonIgnore
     private LocalDate scadenzaLD;
-
 
     @NotNull(message = "priorita.notnull")
     private String priorita;
@@ -40,7 +41,10 @@ public class JobData {
     private Cliente cliente;
 
     @NotNull(message = "pm.notnull")
+    @Size(min=1, max = 50, message = "pm.lunghezzaerrata")
+    @Pattern(regexp = "(^[a-zA-Z]{1})([a-zA-Z' àèìòù]*)", message = "pm.compilazioneerrata")
     private String pm;
+    @Size(max = 500, message = "descrizione.sizesuperata")
     private String descrizioneProgetto;
 
     @NotNull(message = "risorserichieste.notnull")
@@ -53,8 +57,7 @@ public class JobData {
     @Valid
     private List<FiguraProfessionale> listaFigureProfessionali;
 
+    @Size(max = 500, message = "note.sizesuperata")
     private String note;
-
-
 
 }
