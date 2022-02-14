@@ -38,6 +38,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     private JobStatoRepository jobStatoRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
+    private static final String JOB_STATO_ELIMINATO = "E";
 
     @Override
     public void insertJob(JobData jobData) {
@@ -201,7 +202,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     public String modifica(JobData jobData, Integer jobId, String stato) {
         validazioniDate(jobData);
         String warning = validazioneTariffe(jobData);
-        Optional<Job> jobOtp = jobRepository.findByJobId(jobId);
+        Optional<Job> jobOtp = jobRepository.findByJobIdAndStatoNot(jobId, JOB_STATO_ELIMINATO);
         if (jobOtp.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
@@ -233,7 +234,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
     @Override
     public void cancellaJob(Integer jobId) {
-        Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
+        Optional<Job> jobOpt = jobRepository.findByJobIdAndStatoNot(jobId, JOB_STATO_ELIMINATO);
         if (jobOpt.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
@@ -249,7 +250,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     @Override
     public JobDTO getDetatagliJob(Integer jobId) {
         JobDTO jobDTO = null;
-        Optional<Job> jobOpt = jobRepository.findByJobId(jobId);
+        Optional<Job> jobOpt = jobRepository.findByJobIdAndStatoNot(jobId, JOB_STATO_ELIMINATO);
 
         if (jobOpt.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());

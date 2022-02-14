@@ -7,6 +7,6 @@ import java.util.Optional;
 
 public interface JobRepository extends MongoRepository<Job, String>, JobRepositoryCustom{
 
-    Optional<Job> findByJobId(Integer jobId);
+    Optional<Job> findByJobIdAndStatoNot(Integer jobId, String stato);
 
 }
