@@ -31,10 +31,10 @@ public class FiguraProfessionale {
 
     private String modalita;
     @PositiveOrZero(message = "valorenegativo.nonpossibile")
-    @Max(value = 1000, message = "tariffa.maxsuperato")
+    @Max(value = 1000, message = "tariffamin.maxsuperato")
     private Integer tariffaMin;
     @PositiveOrZero(message = "valorenegativo.nonpossibile")
-    @Max(value = 1000, message = "tariffa.maxsuperato")
+    @Max(value = 1000, message = "tariffamax.maxsuperato")
     private Integer tariffaMax;
     @Valid
     private List<RisorsaPresentata> risorsaPresentata;

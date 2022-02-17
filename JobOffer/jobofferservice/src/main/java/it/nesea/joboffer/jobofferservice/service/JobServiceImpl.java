@@ -46,7 +46,6 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         String user = request.getHeader("__User-Id");
         log.debug("Utente autenticato: {}", user);
 
-        validazioniDate(jobData);
         validazioneTariffe(jobData);
         Job newjob = new Job();
 
@@ -57,6 +56,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         newjob.setPriorita(JobUtils.transformerPriorita(jobData.getPriorita()));
         newjob.setInizioAttivita(jobData.getInizioAttivitaLD());
         newjob.setFineAttivita(jobData.getFineAttivitaLD());
+        validazioniDate(jobData, newjob);
         Cliente cliente = new Cliente();
         cliente.setId(jobData.getCliente().getId());
         cliente.setNome(jobData.getCliente().getNome().toUpperCase());
@@ -75,7 +75,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         jobRepository.insert(newjob);
     }
 
-    private void validazioniDate(JobData jobData) {
+    private void validazioniDate(JobData jobData, Job job) {
 
         trasformDates(jobData);
 
@@ -90,7 +90,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
                 && jobData.getInizioAttivitaLD().isAfter(jobData.getFineAttivitaLD())) {
             validationError(env.getProperty("iniziofineattivita.noncoerenti"), HttpStatus.BAD_REQUEST.value());
         }
-        if (jobData.getScadenzaLD() != null && LocalDate.now().isAfter(jobData.getScadenzaLD())) {
+        if (jobData.getScadenzaLD() != null && job.getApertura().isAfter(jobData.getScadenzaLD())) {
             validationError(env.getProperty("aperturascadenza.noncoerenti"), HttpStatus.BAD_REQUEST.value());
         }
     }
@@ -200,13 +200,13 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
     @Override
     public String modifica(JobData jobData, Integer jobId, String stato) {
-        validazioniDate(jobData);
         String warning = validazioneTariffe(jobData);
         Optional<Job> jobOtp = jobRepository.findByJobIdAndStatoNot(jobId, JOB_STATO_ELIMINATO);
         if (jobOtp.isEmpty()) {
             validationError(env.getProperty(JOB_NON_PRESENTE), HttpStatus.BAD_REQUEST.value());
         } else {
             Job job = jobOtp.get();
+            validazioniDate(jobData, job);
             job.setDescrizioneProgetto(jobData.getDescrizioneProgetto().toUpperCase());
             job.setFigura(jobData.getFigura());
             job.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
