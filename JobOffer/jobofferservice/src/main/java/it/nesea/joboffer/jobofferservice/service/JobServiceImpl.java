@@ -51,12 +51,13 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         newjob.setJobId(jobRepository.findAll().size() + 1);
         newjob.setApertura(LocalDate.now());
+        validazioniDate(jobData, newjob);
         newjob.setDataModifica(LocalDateTime.now());
         newjob.setScadenza(jobData.getScadenzaLD());
         newjob.setPriorita(JobUtils.transformerPriorita(jobData.getPriorita()));
         newjob.setInizioAttivita(jobData.getInizioAttivitaLD());
         newjob.setFineAttivita(jobData.getFineAttivitaLD());
-        validazioniDate(jobData, newjob);
+
         Cliente cliente = new Cliente();
         cliente.setId(jobData.getCliente().getId());
         cliente.setNome(jobData.getCliente().getNome().toUpperCase());
