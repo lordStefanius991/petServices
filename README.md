@@ -1,2 +1,0 @@
-# joboffer-backend
-
