@@ -60,7 +60,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
 
         Cliente cliente = new Cliente();
         cliente.setId(jobData.getCliente().getId());
-        cliente.setNome(jobData.getCliente().getNome().toUpperCase());
+        cliente.setNome(jobData.getCliente().getNome());
         if (clienteRepository.findByNome(cliente.getNome()).isEmpty()) {
             clienteRepository.insert(cliente);
         }
@@ -72,7 +72,6 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         newjob.setListaFigureProfessionali(jobData.getListaFigureProfessionali());
         newjob.setNote(jobData.getNote().toUpperCase());
         newjob.setStato("A");
-
         jobRepository.insert(newjob);
     }
 
