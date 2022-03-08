@@ -18,6 +18,7 @@ import java.util.List;
 @Setter
 public class JobData {
 
+    private Long version;
     private String scadenza;
 
     @JsonIgnore

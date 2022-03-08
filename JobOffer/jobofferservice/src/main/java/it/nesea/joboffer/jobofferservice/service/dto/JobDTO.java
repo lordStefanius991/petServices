@@ -15,6 +15,7 @@ import java.util.List;
 @ToString
 public class JobDTO {
 
+    private Long version;
     private Integer jobId;
     private LocalDate apertura;
     private LocalDate scadenza;

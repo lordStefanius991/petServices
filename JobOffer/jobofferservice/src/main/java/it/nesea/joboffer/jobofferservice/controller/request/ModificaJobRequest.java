@@ -12,7 +12,7 @@ import javax.validation.constraints.NotNull;
 public class ModificaJobRequest extends InsertJobRequest{
 
     @NotNull(message = "jobid.obbligatorio")
-    public Integer jobId;
+    private Integer jobId;
     private String stato;
 
 }

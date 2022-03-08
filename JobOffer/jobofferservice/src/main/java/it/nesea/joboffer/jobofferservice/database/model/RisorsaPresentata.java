@@ -21,7 +21,7 @@ public class RisorsaPresentata {
     @Min(value = 0, message = "valorenegativo.nonpossibile")
     @Max(value = 1000, message = "costo.maxsuperato")
     @NotNull(message = "costo.notnull")
-    private Integer costo;
+    private Double costo;
     private String validata;
     @Size(max = 500, message = "feedback.sizesuperata")
     private String feedback;
@@ -34,7 +34,7 @@ public class RisorsaPresentata {
         this.cognome = cognome.toUpperCase();
     }
 
-    public void setCosto(Integer costo) {
+    public void setCosto(Double costo) {
         this.costo = costo;
     }
 
