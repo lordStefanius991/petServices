@@ -208,7 +208,7 @@ public class JobServiceImpl extends ServiceBase implements JobService {
             Job job = jobOtp.get();
             if (job.getVersion() != jobData.getVersion()) {
                 validationError(env.getProperty("job.inprecedenzamodificato"),
-                        HttpStatus.CONFLICT.value());
+                        HttpStatus.CONFLICT.value(), job.getJobId().toString());
             }
             validazioniDate(jobData, job);
             job.setDescrizioneProgetto(jobData.getDescrizioneProgetto().toUpperCase());

@@ -495,6 +495,9 @@ components:
     JobData:
       type: object
       properties:
+        version:
+          type: integer
+          format: int32
         scadenza:
           type: string
         priorita:
@@ -524,6 +527,9 @@ components:
     JobDTO:
       type: object
       properties:
+        version:
+          type: integer
+          format: int32
         id:
           type: string
         jobId:

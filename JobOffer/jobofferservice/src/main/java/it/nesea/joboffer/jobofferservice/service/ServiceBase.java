@@ -19,8 +19,22 @@ public abstract class ServiceBase {
         throw new JobOfferGenericException(code, error);
     }
 
+    protected void validationError(String errorMessage, int code, String parametro) {
+        ErrorResponse error = getErrorResponse(errorMessage, parametro);
+        throw new JobOfferGenericException(code, error);
+    }
+
     protected ErrorResponse getErrorResponse(String errorMessage) {
         List<String> details = new ArrayList<>();
+        details.add(errorMessage);
+        String validationErrorMsg = env.getProperty("validation.error.message");
+        log.info("Messaggio: {}", validationErrorMsg);
+        return new ErrorResponse(env.getProperty("validation.error.message"), details);
+    }
+
+    protected ErrorResponse getErrorResponse(String errorMessage, String parametro) {
+        List<String> details = new ArrayList<>();
+        errorMessage = errorMessage.replaceFirst("@ID@", parametro);
         details.add(errorMessage);
         String validationErrorMsg = env.getProperty("validation.error.message");
         log.info("Messaggio: {}", validationErrorMsg);
