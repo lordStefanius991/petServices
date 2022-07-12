@@ -91,5 +91,20 @@ public class JobControllerImpl implements JobController{
         return ResponseEntity.ok(response);
     }
 
+    @Override
+    public ResponseEntity<ListaCompetenzeResponse> getAllCompetenze() {
+        ListaCompetenzeResponse response = new ListaCompetenzeResponse();
+        response.setListaCompetenze(jobService.getAllCompetenze());
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<ListaFigureProfResponse> getAllFigureProf() {
+        ListaFigureProfResponse response = new ListaFigureProfResponse();
+        response.setListaFigureProf(jobService.getAllFigure());
+        response.setMessage("OK");
+        return ResponseEntity.ok(response);
+    }
 
 }

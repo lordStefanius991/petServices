@@ -1,13 +1,12 @@
 package it.nesea.joboffer.jobofferservice.service;
 
 import it.nesea.joboffer.jobofferservice.database.model.*;
-import it.nesea.joboffer.jobofferservice.database.repository.ClienteRepository;
-import it.nesea.joboffer.jobofferservice.database.repository.JobRepository;
-import it.nesea.joboffer.jobofferservice.database.repository.JobStatoRepository;
-import it.nesea.joboffer.jobofferservice.database.repository.LocalitaRepository;
+import it.nesea.joboffer.jobofferservice.database.repository.*;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.dto.JobFilterData;
+import it.nesea.joboffer.jobofferservice.service.dto.Tipologica;
 import it.nesea.joboffer.jobofferservice.service.mapper.JobMapper;
+import it.nesea.joboffer.jobofferservice.service.mapper.ListTipoMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -33,9 +32,12 @@ public class JobServiceImpl extends ServiceBase implements JobService {
     private HttpServletRequest request;
     private JobRepository jobRepository;
     private JobMapper jobMapper;
+    private ListTipoMapper listTipoMapper;
     private ClienteRepository clienteRepository;
     private LocalitaRepository localitaRepository;
     private JobStatoRepository jobStatoRepository;
+    private CompetenzeRepository competenzeRepository;
+    private FigureProfRepository figureProfRepository;
 
     private static final String JOB_NON_PRESENTE = "job.nonpresente";
     private static final String JOB_STATO_ELIMINATO = "E";
@@ -278,6 +280,20 @@ public class JobServiceImpl extends ServiceBase implements JobService {
         List<String> listaCodiciStato = new ArrayList<>();
         lista.forEach(ls -> listaCodiciStato.add(ls.getId()));
         return listaCodiciStato;
+    }
+
+    @Override
+    public List<Tipologica> getAllCompetenze() {
+        List<Competenze> listaCompetenze = competenzeRepository.findAll();
+        List<Tipologica> listaDescrizioni = listaCompetenze.stream().map(c -> listTipoMapper.toDto(c)).collect(Collectors.toList());
+        return listaDescrizioni;
+    }
+
+    @Override
+    public List<Tipologica> getAllFigure() {
+        List<FigureProf> listaFigure = figureProfRepository.findAll();
+        List<Tipologica> listaDescrizioni = listaFigure.stream().map(f -> listTipoMapper.toDto(f)).collect(Collectors.toList());
+        return listaDescrizioni;
     }
 
     public void contRisPresentateRisValidate(List<JobDTO> jobDTOList) {

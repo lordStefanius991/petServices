@@ -10,4 +10,5 @@ import lombok.ToString;
 public class BaseResponse {
 
     private String message;
+
 }

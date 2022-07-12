@@ -36,4 +36,10 @@ public interface JobController {
 
     @GetMapping (value = "/listastati", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<ListaStatiResponse> getAllJobStato();
+
+    @GetMapping (value = "/listacompetenze", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaCompetenzeResponse> getAllCompetenze();
+
+    @GetMapping (value = "/listafigureprof", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<ListaFigureProfResponse> getAllFigureProf();
 }

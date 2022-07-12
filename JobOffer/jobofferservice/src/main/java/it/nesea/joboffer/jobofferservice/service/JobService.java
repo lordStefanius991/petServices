@@ -3,6 +3,7 @@ package it.nesea.joboffer.jobofferservice.service;
 import it.nesea.joboffer.jobofferservice.database.model.Cliente;
 import it.nesea.joboffer.jobofferservice.service.dto.JobDTO;
 import it.nesea.joboffer.jobofferservice.service.dto.JobFilterData;
+import it.nesea.joboffer.jobofferservice.service.dto.Tipologica;
 
 import java.util.List;
 
@@ -17,4 +18,8 @@ public interface JobService {
     List<String> getAllLocalita();
 
     List<String> getAllStati();
+
+    List<Tipologica> getAllCompetenze();
+
+    List<Tipologica> getAllFigure();
 }

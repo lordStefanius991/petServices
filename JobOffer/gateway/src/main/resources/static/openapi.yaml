@@ -310,6 +310,60 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /jobofferservice/job/listacompetenze:
+    get:
+      tags:
+        - "Gestione Job API"
+      operationId: getAllCompetenze
+      summary: Lista competenze
+      description: Lista competenze
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaCompetenzeResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /jobofferservice/job/listafigureprof:
+    get:
+      tags:
+        - "Gestione Job API"
+      operationId: getAllFigureProf
+      summary: Lista figure
+      description: Lista delle figure professionali disponibili
+      responses:
+        200:
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListaFigureProfResponse"
+        400:
+          description: "BAD REQUEST"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        500:
+          description: "INTERNAL SERVER ERROR"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /jobofferservice/job/listastati:
     get:
       tags:
@@ -374,6 +428,16 @@ components:
         - type: object
           properties:
             stati:
+              type: array
+              items:
+                type: string
+
+    ListaCompetenzeResponse:
+      allOf:
+        - $ref: '#/components/schemas/BaseResponse'
+        - type: object
+          properties:
+            listaCompetenze:
               type: array
               items:
                 type: string
@@ -690,6 +754,12 @@ components:
         sigla:
           type: string
         regione:
+          type: string
+
+    Competenze:
+      type: object
+      properties:
+        competenza:
           type: string
 
     User:
