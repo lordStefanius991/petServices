@@ -11,9 +11,9 @@
     </parent>
 
     <groupId>it.nesea.nservices</groupId>
-    <artifactId>jobofferservice</artifactId>
+    <artifactId>joboffer-be</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>jobofferservice</name>
+    <name>job-offer</name>
     <description>Microservizio per la gestione delle job offer</description>
 
     <properties>
