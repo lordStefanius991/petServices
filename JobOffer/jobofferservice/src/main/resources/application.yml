@@ -1,64 +1,88 @@
-app.version: '@project.version@'
-
-server:
-  servlet:
-    context-path: /@project.artifactId@
-  #forward-headers-strategy: framework
-
-spring:
-  application:
-    name: jobofferservice
-  profiles:
-    active: ${SPRING_PROFILE}
----
 server:
   port: 8081
+  servlet:
+    context-path: /@project.artifactId@
 
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/nservices
+    username: ${DB_USERNAME}
+    password: ${DB_PSW}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: job_offer  
+        show_sql: true
+        format_sql: true
+
+logging:
+  level:
+    root: info
+    it.nesea.joboffer.jobofferservice: debug  
+    org.springframework: debug  
+    org.hibernate: debug  
+  file:
+    name: C:/logs/jobofferservice.log  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"  # Aggiunto per la console
+
+gateway:
+  service:
+    name: localhost
+
+openapi:
+  insertjob:
+    summary: Servizio per la creazione di una Job Offer
+    description: Il servizio chiede in entrata un JSON con tutti i parametri della JobOffer
+  listastatojob:
+    summary: Servizio che mostra la lista selezionata scegliendo lo stato job aperto o chiuso
+    description: Il servizio richiede in entrata un JSON che contiene limite, pagina e lo stato dei Job
+  listaclienti:
+    summary: Servizio che torna la lista dei clienti registrati nel DB
+    description: Il servizio non chiede niente in entrata e torna una lista di Clienti
+  presentarisorse:
+    summary: Servizio che serve per inserire una risorsa presentata
+    description: Il servizio richiede un JSON con jobID, FiguraProfessionaleId e i dati della risorsa presentata
+  modifica:
+    summary: Servizio per modificare un Job esistente
+    description: Il servizio modifica un job e richiede i valori di JobData + il jobID e lo Stato
+
+---
 spring:
   config:
     activate:
       on-profile: local
-  output.ansi.enabled: always
-  main.banner-mode: LOG
+  datasource:
+    url: jdbc:postgresql://localhost:5432/nservices  # Hardcoded localhost
+    username: ${DB_USERNAME}
+    password: ${DB_PSW}
 
-  data:
-    mongodb:
-      authentication-database: admin
-      auto-index-creation: true
-      database: job_offer
-      username: jooobs
-      password: 0ff333333r
-      port: 23717
-      host: jobofferdev.nsaitalia.eu
-
-logging:
-  config: file:${CONF_PATH}/logback-spring.xml
-
-main:
-  configuration:
-    file: ${CONF_PATH}/jobofferservice.properties
-
-messages:
-  config:
-    file: ${CONF_PATH}/messages.properties
+# Commentate queste sezioni per il profilo local
+#logging:
+#  config: file:${CONF_PATH}/logback-spring.xml
+#main:
+#  configuration:
+#    file: ${CONF_PATH}/jobofferservice.properties
+#messages:
+#  config:
+#    file: ${CONF_PATH}/messages.properties
 
 ---
 spring:
   config:
     activate:
       on-profile: dev
-  output.ansi.enabled: always
-  main.banner-mode: LOG
-
-  data:
-    mongodb:
-      authentication-database: admin
-      auto-index-creation: true
-      database: ${MONGODB_DATABASE}
-      username: ${MONGODB_ADMIN}
-      password: ${MONGODB_PASSWORD}
-      port: ${MONGODB_SERVICE_PORT}
-      host: ${MONGODB_SERVICE}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:5432/job_offer
+    username: ${DB_USERNAME}
+    password: ${DB_PSW}
 
 logging:
   config: file:/opt/joboffer/conf/logback-spring.xml

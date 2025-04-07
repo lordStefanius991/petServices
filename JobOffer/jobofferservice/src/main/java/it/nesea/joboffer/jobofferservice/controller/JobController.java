@@ -1,45 +1,102 @@
 package it.nesea.joboffer.jobofferservice.controller;
 
-import it.nesea.joboffer.jobofferservice.controller.request.InsertJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.ListaStatoJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.request.ModificaJobRequest;
-import it.nesea.joboffer.jobofferservice.controller.response.*;
-import org.springframework.http.MediaType;
+import it.nesea.nservices.common.aop.Authorize;
+import it.nesea.nservices.common.aop.CheckEndpointPermission;
+import it.nesea.nservices.common.dto.BaseResponse;
+import it.nesea.nservices.common.dto.HeaderParams;
+import it.nesea.nservices.common.exception.NservicesException;
+import it.nesea.nservices.common.utils.ConstantUtils;
+import it.nesea.joboffer.jobofferservice.dto.JobDto;
+import it.nesea.joboffer.jobofferservice.service.JobService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import java.util.List;
 
-public interface JobController {
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/jobs")
+@Slf4j
+public class JobController {
 
-    @PostMapping(value = "/insert", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<InsertJobResponse> insertJob(@RequestBody @Valid InsertJobRequest insertJobRequest);
+    private final JobService jobService;
 
-    @PostMapping(value = "/listastatojob", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaJobResponse> getStatoJob(@RequestBody @Valid ListaStatoJobRequest listaStatoJobRequest);
+    @Authorize
+    @CheckEndpointPermission
+    @PostMapping
+    public ResponseEntity<BaseResponse<JobDto>> createJob(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @Valid @RequestBody JobDto jobDto) throws NservicesException {
+        log.info("Ricevuta richiesta per creare una nuova job offer per utente [{}]", username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        JobDto savedJob = jobService.createJob(jobDto, headerParams);
+        log.info("Job offer creata con successo: {}", savedJob);
+        return ResponseEntity.ok(BaseResponse.ok(savedJob));
+    }
 
-    @PostMapping(value = "/listaclienti", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaClientiResponse> getAllClienti();
+    @Authorize
+    @CheckEndpointPermission
+    @PutMapping("/{id}")
+    public ResponseEntity<BaseResponse<JobDto>> updateJob(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Integer id,
+            @Valid @RequestBody JobDto jobDto) throws NservicesException {
+        log.info("Ricevuta richiesta per aggiornare la job offer con ID [{}] per utente [{}]", id, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        JobDto updatedJob = jobService.updateJob(id, jobDto, headerParams);
+        log.info("Job offer aggiornata con successo: {}", updatedJob);
+        return ResponseEntity.ok(BaseResponse.ok(updatedJob));
+    }
 
-    @PutMapping(value = "/modifica", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ModificaJobResponse> modificaJob(
-            @RequestBody @Valid ModificaJobRequest modificaJobRequest);
+    @Authorize
+    @CheckEndpointPermission
+    @DeleteMapping("/{id}")
+    public ResponseEntity<BaseResponse<Void>> deleteJob(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Integer id) throws NservicesException {
+        log.info("Ricevuta richiesta per eliminare la job offer con ID [{}] per utente [{}]", id, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        jobService.deleteJob(id, headerParams);
+        log.info("Job offer con ID [{}] eliminata con successo", id);
+        return ResponseEntity.ok(BaseResponse.ok(null));
+    }
 
-    @DeleteMapping(value = "/cancella", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<CancellaJobResponse> cancella(@RequestParam(value = "jobId") Integer jobId);
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/single/{id}")
+    public ResponseEntity<BaseResponse<JobDto>> getJobById(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Integer id) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare la job offer con ID [{}] per utente [{}]", id, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        JobDto job = jobService.getJobById(id, headerParams);
+        log.info("Job offer recuperata con successo: {}", job);
+        return ResponseEntity.ok(BaseResponse.ok(job));
+    }
 
-    @GetMapping(value = "/dettagliJob", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<DettagliJobResponse> dettagliJob(@RequestParam(value = "jobId") Integer jobId);
-
-    @GetMapping (value = "/listalocalita", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaLocalitaResponse> getAllLocalita();
-
-    @GetMapping (value = "/listastati", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaStatiResponse> getAllJobStato();
-
-    @GetMapping (value = "/listacompetenze", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaCompetenzeResponse> getAllCompetenze();
-
-    @GetMapping (value = "/listafigureprof", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<ListaFigureProfResponse> getAllFigureProf();
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/all/{clientId}")
+    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByClient(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Short clientId) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le job offer per cliente con ID [{}]", clientId);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<JobDto> jobs = jobService.getAllJobsByClientId(clientId, headerParams);
+        log.info("Job offer recuperate con successo: {}", jobs);
+        return ResponseEntity.ok(BaseResponse.ok(jobs));
+    }
 }
