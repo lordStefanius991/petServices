@@ -6,7 +6,7 @@
     <parent>
         <groupId>it.nesea.nservices</groupId>
         <artifactId>nesea-spring-boot-parent</artifactId>
-        <version>0.1</version>
+        <version>1.0</version>
         <relativePath>../nesea-spring-boot-parent/pom.xml</relativePath>
     </parent>
 
