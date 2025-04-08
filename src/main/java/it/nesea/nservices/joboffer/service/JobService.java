@@ -17,4 +17,6 @@ public interface JobService {
     JobDto getJobById(Integer id, HeaderParams headerParams) throws NservicesException;
 
     List<JobDto> getAllJobsByClientId(Short clientId, HeaderParams headerParams) throws NservicesException;
+
+    List<JobDto> getAllJobsByPriorita(Short prioritaId, HeaderParams headerParams) throws NservicesException;
 }

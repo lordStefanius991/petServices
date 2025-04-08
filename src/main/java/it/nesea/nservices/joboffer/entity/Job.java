@@ -56,7 +56,7 @@ public class Job {
     @JoinColumn(name = "id_stato", nullable = false)
     private Stato stato;
 
-    @ManyToMany
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "job_figura_professionale",
             schema = "job_offer",

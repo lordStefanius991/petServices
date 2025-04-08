@@ -9,11 +9,14 @@ import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.entity.Job;
 import it.nesea.nservices.joboffer.entity.Priorita;
 import it.nesea.nservices.joboffer.entity.Stato;
+import it.nesea.nservices.joboffer.entity.FiguraProfessionale;
 import it.nesea.nservices.joboffer.mapper.JobMapper;
 import it.nesea.nservices.joboffer.repository.JobRepository;
 import it.nesea.nservices.joboffer.repository.PrioritaRepository;
 import it.nesea.nservices.joboffer.repository.StatoRepository;
+import it.nesea.nservices.joboffer.repository.FiguraProfessionaleRepository;
 import it.nesea.nservices.joboffer.service.JobService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
@@ -26,12 +29,14 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class JobServiceImpl implements JobService {
 
     private final JobRepository jobRepository;
     private final PrioritaRepository prioritaRepository;
     private final StatoRepository statoRepository;
     private final JobMapper jobMapper;
+    private final FiguraProfessionaleRepository figuraProfessionaleRepository;
 
     @Value("${gestione.commesse.clienti.cercaPerId}")
     private String gestioneCommesseUrl;
@@ -39,42 +44,38 @@ public class JobServiceImpl implements JobService {
     @Value("${gestione.commesse.clienti.cercaPerIdIn}")
     private String gestioneCommesseListaInteriUrl;
 
-    public JobServiceImpl(JobRepository jobRepository, PrioritaRepository prioritaRepository, StatoRepository statoRepository, JobMapper jobMapper) {
-        this.jobRepository = jobRepository;
-        this.prioritaRepository = prioritaRepository;
-        this.statoRepository = statoRepository;
-        this.jobMapper = jobMapper;
-    }
-
     @Override
     @Transactional
     public JobDto createJob(JobDto jobDto, HeaderParams headerParams) throws NservicesException {
         log.info("Creazione di una nuova job offer per cliente con ID [{}] per utente [{}]", jobDto.getIdCliente(), headerParams.getUsername());
 
-        // Verifica cliente
-        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(jobDto.getIdCliente()));
-        if (clienteDto == null) {
-            throw new NservicesException("Cliente non trovato", 404);
-        }
+        // Commentata la chiamata a findClientInfo
+        // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(jobDto.getIdCliente()));
+        // if (clienteDto == null) {
+        //     throw new NservicesException("Cliente non trovato", 404);
+        // }
 
-        // Trova Priorita e Stato in base al nome
         Priorita priorita = prioritaRepository.findByNome(jobDto.getPriorita())
                 .orElseThrow(() -> new NservicesException("Priorità non trovata: " + jobDto.getPriorita(), 404));
         Stato stato = statoRepository.findByNome(jobDto.getStato())
                 .orElseThrow(() -> new NservicesException("Stato non trovato: " + jobDto.getStato(), 404));
 
-        // Converti DTO in Entity
         Job job = jobMapper.toEntity(jobDto);
         job.setPriorita(priorita);
         job.setStato(stato);
 
-        // Salva la job offer
+        // Salva le entità FiguraProfessionale prima di salvare la Job
+        if (job.getFigureProfessionali() != null && !job.getFigureProfessionali().isEmpty()) {
+            for (FiguraProfessionale figura : job.getFigureProfessionali()) {
+                figuraProfessionaleRepository.save(figura);
+            }
+        }
+
         Job savedJob = jobRepository.save(job);
         log.info("Job offer salvata con ID: {}", savedJob.getId());
 
-        // Converti Entity in DTO per la risposta
         JobDto savedJobDto = jobMapper.toDto(savedJob);
-        savedJobDto.setCliente(clienteDto.getNome());
+        // savedJobDto.setCliente(clienteDto.getNome());
         return savedJobDto;
     }
 
@@ -88,10 +89,10 @@ public class JobServiceImpl implements JobService {
                 .orElseThrow(() -> new NservicesException("Job offer non trovata", 404));
 
         // Verifica cliente
-        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-        if (clienteDto == null) {
-            throw new NservicesException("Cliente non trovato", 404);
-        }
+       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
+      //  if (clienteDto == null) {
+       //     throw new NservicesException("Cliente non trovato", 404);
+       // }
 
         // Trova Priorita e Stato in base al nome
         Priorita priorita = prioritaRepository.findByNome(jobDto.getPriorita())
@@ -110,7 +111,7 @@ public class JobServiceImpl implements JobService {
 
         // Converti Entity in DTO per la risposta
         JobDto updatedJobDto = jobMapper.toDto(updatedJob);
-        updatedJobDto.setCliente(clienteDto.getNome());
+        //updatedJobDto.setCliente(clienteDto.getNome());
         return updatedJobDto;
     }
 
@@ -124,10 +125,10 @@ public class JobServiceImpl implements JobService {
                 .orElseThrow(() -> new NservicesException("Job offer non trovata", 404));
 
         // Verifica cliente
-        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-        if (clienteDto == null) {
-            throw new NservicesException("Cliente non trovato", 404);
-        }
+       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
+       // if (clienteDto == null) {
+       //     throw new NservicesException("Cliente non trovato", 404);
+       // }
 
         // Elimina
         jobRepository.deleteById(id);
@@ -147,12 +148,12 @@ public class JobServiceImpl implements JobService {
         JobDto jobDto = jobMapper.toDto(job);
 
         // Popola il campo cliente
-        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-        if (clienteDto != null && clienteDto.getNome() != null) {
-            jobDto.setCliente(clienteDto.getNome());
-        } else {
-            log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", job.getIdCliente());
-        }
+       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
+        //if (clienteDto != null && clienteDto.getNome() != null) {
+       //     jobDto.setCliente(clienteDto.getNome());
+       // } else {
+      //      log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", job.getIdCliente());
+       // }
 
         return jobDto;
     }
@@ -173,17 +174,35 @@ public class JobServiceImpl implements JobService {
         List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
 
         // Popola il campo cliente
-        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(clientId));
-        jobDtos.forEach(dto -> {
-            if (clienteDto != null && clienteDto.getNome() != null) {
-                dto.setCliente(clienteDto.getNome());
-            } else {
-                log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", clientId);
-            }
-        });
+       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(clientId));
+       // jobDtos.forEach(dto -> {
+       //     if (clienteDto != null && clienteDto.getNome() != null) {
+       //         dto.setCliente(clienteDto.getNome());
+        //    } else {
+        //        log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", clientId);
+        //    }
+       // });
 
         return jobDtos;
     }
+    @Override
+    @Transactional(readOnly = true)
+    public List<JobDto> getAllJobsByPriorita(Short prioritaId, HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero tutte le job offer con priorità ID [{}] per utente [{}]", prioritaId, headerParams.getUsername());
+
+        prioritaRepository.findById(prioritaId)
+                .orElseThrow(() -> new NservicesException("Priorità non trovata con ID: " + prioritaId, 404));
+
+        List<Job> jobs = jobRepository.findByPrioritaId(prioritaId);
+        if (jobs.isEmpty()) {
+            log.info("Nessuna job offer trovata con priorità ID [{}]", prioritaId);
+            return List.of();
+        }
+
+        List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
+        return jobDtos;
+    }
+
 
     private ClienteDto findClientInfo(HeaderParams headerParams, String clientId) throws NservicesException {
         if (clientId == null) {

@@ -99,4 +99,22 @@ public class JobController {
         log.info("Job offer recuperate con successo: {}", jobs);
         return ResponseEntity.ok(BaseResponse.ok(jobs));
     }
+
+
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/all/priorita/{priorita}")
+    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByPriorita(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Short priorita) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le job offer con priorità ID [{}] per utente [{}]", priorita, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<JobDto> jobs = jobService.getAllJobsByPriorita(priorita, headerParams);
+        log.info("Job offer con priorità ID [{}] recuperate con successo: {}", priorita, jobs);
+        return ResponseEntity.ok(BaseResponse.ok(jobs));
+    }
+
+
 }
