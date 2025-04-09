@@ -65,7 +65,13 @@ public class Job {
     )
     private Set<FiguraProfessionale> figureProfessionali = new HashSet<>();
 
-    @OneToMany(mappedBy = "job", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "job_risorsa_presentata",
+            schema = "job_offer",
+            joinColumns = @JoinColumn(name = "id_job"),
+            inverseJoinColumns = @JoinColumn(name = "id_risorsa_presentata")
+    )
     private Set<RisorsaPresentata> risorsePresentate = new HashSet<>();
 
     @PrePersist
