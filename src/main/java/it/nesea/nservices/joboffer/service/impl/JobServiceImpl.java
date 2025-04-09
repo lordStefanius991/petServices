@@ -11,10 +11,7 @@ import it.nesea.nservices.joboffer.entity.Priorita;
 import it.nesea.nservices.joboffer.entity.Stato;
 import it.nesea.nservices.joboffer.entity.FiguraProfessionale;
 import it.nesea.nservices.joboffer.mapper.JobMapper;
-import it.nesea.nservices.joboffer.repository.JobRepository;
-import it.nesea.nservices.joboffer.repository.PrioritaRepository;
-import it.nesea.nservices.joboffer.repository.StatoRepository;
-import it.nesea.nservices.joboffer.repository.FiguraProfessionaleRepository;
+import it.nesea.nservices.joboffer.repository.*;
 import it.nesea.nservices.joboffer.service.JobService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +34,7 @@ public class JobServiceImpl implements JobService {
     private final StatoRepository statoRepository;
     private final JobMapper jobMapper;
     private final FiguraProfessionaleRepository figuraProfessionaleRepository;
+    private final TipologiaFiguraProfessionaleRepository tipologiaFiguraProfessionaleRepository;
 
     @Value("${gestione.commesse.clienti.cercaPerId}")
     private String gestioneCommesseUrl;
@@ -199,6 +197,28 @@ public class JobServiceImpl implements JobService {
             return List.of();
         }
 
+        List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
+        return jobDtos;
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<JobDto> getAllJobsByTipologiaFiguraProfessionale(Short idTipologia, HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero tutte le job offer con tipologia figura professionale ID [{}] per utente [{}]", idTipologia, headerParams.getUsername());
+
+        // Verifica che l'id_tipologia esista
+        tipologiaFiguraProfessionaleRepository.findById(idTipologia)
+                .orElseThrow(() -> new NservicesException("Tipologia figura professionale non trovata con ID: " + idTipologia, 404));
+
+        // Recupera le job associate
+        List<Job> jobs = jobRepository.findByTipologiaFiguraProfessionaleId(idTipologia);
+        if (jobs.isEmpty()) {
+            log.info("Nessuna job offer trovata con tipologia figura professionale ID [{}]", idTipologia);
+            return List.of();
+        }
+
+        // Converti in DTO
         List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
         return jobDtos;
     }

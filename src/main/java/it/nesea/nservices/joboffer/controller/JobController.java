@@ -116,5 +116,18 @@ public class JobController {
         return ResponseEntity.ok(BaseResponse.ok(jobs));
     }
 
+    @GetMapping("/all/tipologia-figura-professionale/{idTipologia}")
+    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByTipologiaFiguraProfessionale(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Short idTipologia) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le job offer con tipologia figura professionale ID [{}] per utente [{}]", idTipologia, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<JobDto> jobs = jobService.getAllJobsByTipologiaFiguraProfessionale(idTipologia, headerParams);
+        log.info("Job offer con tipologia figura professionale ID [{}] recuperate con successo: {}", idTipologia, jobs);
+        return ResponseEntity.ok(BaseResponse.ok(jobs));
+    }
+
 
 }

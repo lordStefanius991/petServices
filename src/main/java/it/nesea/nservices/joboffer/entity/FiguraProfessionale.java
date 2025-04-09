@@ -56,4 +56,8 @@ public class FiguraProfessionale {
 
     @ManyToMany(mappedBy = "figureProfessionali")
     private Set<Job> jobs = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_tipologia")
+    private TipologiaFiguraProfessionale tipologia;
 }
