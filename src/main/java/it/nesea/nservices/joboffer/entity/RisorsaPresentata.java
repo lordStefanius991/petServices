@@ -6,6 +6,8 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "risorsa_presentata", schema = "job_offer")
@@ -34,6 +36,9 @@ public class RisorsaPresentata {
 
     @Column(name = "feedback", length = 500)
     private String feedback;
+
+    @ManyToMany(mappedBy = "risorsePresentate")
+    private Set<Job> jobs = new HashSet<>();
 
     @PrePersist
     @PreUpdate
