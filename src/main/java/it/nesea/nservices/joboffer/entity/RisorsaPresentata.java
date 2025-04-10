@@ -37,8 +37,6 @@ public class RisorsaPresentata {
     @Column(name = "feedback", length = 500)
     private String feedback;
 
-    @ManyToMany(mappedBy = "risorsePresentate")
-    private Set<Job> jobs = new HashSet<>();
 
     @PrePersist
     @PreUpdate

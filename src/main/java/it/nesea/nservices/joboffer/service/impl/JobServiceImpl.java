@@ -5,11 +5,13 @@ import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.dto.ClienteDto;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.RestUtils;
+import it.nesea.nservices.joboffer.dto.FiguraProfessionaleDto;
 import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.entity.Job;
 import it.nesea.nservices.joboffer.entity.Priorita;
 import it.nesea.nservices.joboffer.entity.Stato;
 import it.nesea.nservices.joboffer.entity.FiguraProfessionale;
+import it.nesea.nservices.joboffer.mapper.FiguraProfessionaleMapper;
 import it.nesea.nservices.joboffer.mapper.JobMapper;
 import it.nesea.nservices.joboffer.repository.*;
 import it.nesea.nservices.joboffer.service.JobService;
@@ -21,8 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpClientErrorException;
 
-import java.util.LinkedHashMap;
-import java.util.List;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -35,6 +36,7 @@ public class JobServiceImpl implements JobService {
     private final JobMapper jobMapper;
     private final FiguraProfessionaleRepository figuraProfessionaleRepository;
     private final TipologiaFiguraProfessionaleRepository tipologiaFiguraProfessionaleRepository;
+    private final FiguraProfessionaleMapper figuraProfessionaleMapper;
 
     @Value("${gestione.commesse.clienti.cercaPerId}")
     private String gestioneCommesseUrl;
@@ -86,30 +88,53 @@ public class JobServiceImpl implements JobService {
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new NservicesException("Job offer non trovata", 404));
 
-        // Verifica cliente
-       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-      //  if (clienteDto == null) {
-       //     throw new NservicesException("Cliente non trovato", 404);
-       // }
-
-        // Trova Priorita e Stato in base al nome
+        // Trova Priorita e Stato
         Priorita priorita = prioritaRepository.findByNome(jobDto.getPriorita())
                 .orElseThrow(() -> new NservicesException("Priorità non trovata: " + jobDto.getPriorita(), 404));
         Stato stato = statoRepository.findByNome(jobDto.getStato())
                 .orElseThrow(() -> new NservicesException("Stato non trovato: " + jobDto.getStato(), 404));
 
-        // Aggiorna l'entità esistente
+        // Aggiorna i campi del Job
         jobMapper.updateJobFromDto(jobDto, job);
         job.setPriorita(priorita);
         job.setStato(stato);
+
+        // Gestione delle FigureProfessionali
+        Set<FiguraProfessionale> existingFigure = job.getFigureProfessionali();
+        Set<FiguraProfessionale> updatedFigure = new HashSet<>();
+
+        // Converti i DTO in entità e aggiorna o crea
+        for (FiguraProfessionaleDto figuraDto : jobDto.getFigureProfessionali()) {
+            if (figuraDto.getId() != null) {
+                // Cerca una figura esistente con quell'ID
+                Optional<FiguraProfessionale> existing = existingFigure.stream()
+                        .filter(f -> f.getId().equals(figuraDto.getId()))
+                        .findFirst();
+                if (existing.isPresent()) {
+                    // Aggiorna la figura esistente
+                    figuraProfessionaleMapper.updateFiguraProfessionaleFromDto(figuraDto, existing.get());
+                    updatedFigure.add(existing.get());
+                } else {
+                    // ID fornito ma non trovato, crea una nuova figura
+                    FiguraProfessionale newFigura = figuraProfessionaleMapper.toEntity(figuraDto);
+                    updatedFigure.add(figuraProfessionaleRepository.save(newFigura));
+                }
+            } else {
+                // Nessun ID, crea una nuova figura
+                FiguraProfessionale newFigura = figuraProfessionaleMapper.toEntity(figuraDto);
+                updatedFigure.add(figuraProfessionaleRepository.save(newFigura));
+            }
+        }
+
+        // Sostituisci la collezione esistente con quella aggiornata
+        job.setFigureProfessionali(updatedFigure);
 
         // Salva l'aggiornamento
         Job updatedJob = jobRepository.save(job);
         log.info("Job offer aggiornata con successo: {}", updatedJob.getId());
 
-        // Converti Entity in DTO per la risposta
+        // Converti in DTO per la risposta
         JobDto updatedJobDto = jobMapper.toDto(updatedJob);
-        //updatedJobDto.setCliente(clienteDto.getNome());
         return updatedJobDto;
     }
 
@@ -118,19 +143,14 @@ public class JobServiceImpl implements JobService {
     public void deleteJob(Integer id, HeaderParams headerParams) throws NservicesException {
         log.info("Eliminazione job offer con ID [{}] per utente [{}]", id, headerParams.getUsername());
 
-        // Trova la job offer
+        // Recupera il Job con le sue relazioni caricate
         Job job = jobRepository.findById(id)
                 .orElseThrow(() -> new NservicesException("Job offer non trovata", 404));
 
-        // Verifica cliente
-       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-       // if (clienteDto == null) {
-       //     throw new NservicesException("Cliente non trovato", 404);
-       // }
+        // Elimina il Job
+        jobRepository.delete(job);
 
-        // Elimina
-        jobRepository.deleteById(id);
-        log.info("Job offer con ID [{}] eliminata con successo", id);
+        log.info("Job offer con ID [{}] e tutte le figure professionali associate eliminate con successo", id);
     }
 
     @Override

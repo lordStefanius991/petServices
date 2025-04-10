@@ -54,7 +54,7 @@ public class FiguraProfessionale {
     @Column(name = "competenza")
     private Set<String> niceToHave = new HashSet<>();
 
-    @ManyToMany(mappedBy = "figureProfessionali")
+    @ManyToMany(mappedBy = "figureProfessionali", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     private Set<Job> jobs = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

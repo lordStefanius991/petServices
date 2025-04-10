@@ -56,7 +56,7 @@ public class Job {
     @JoinColumn(name = "id_stato", nullable = false)
     private Stato stato;
 
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
     @JoinTable(
             name = "job_figura_professionale",
             schema = "job_offer",
@@ -65,14 +65,6 @@ public class Job {
     )
     private Set<FiguraProfessionale> figureProfessionali = new HashSet<>();
 
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinTable(
-            name = "job_risorsa_presentata",
-            schema = "job_offer",
-            joinColumns = @JoinColumn(name = "id_job"),
-            inverseJoinColumns = @JoinColumn(name = "id_risorsa_presentata")
-    )
-    private Set<RisorsaPresentata> risorsePresentate = new HashSet<>();
 
     @PrePersist
     protected void onCreate() {
