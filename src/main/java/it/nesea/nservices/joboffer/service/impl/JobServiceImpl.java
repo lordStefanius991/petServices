@@ -105,29 +105,34 @@ public class JobServiceImpl implements JobService {
 
         // Converti i DTO in entità e aggiorna o crea
         for (FiguraProfessionaleDto figuraDto : jobDto.getFigureProfessionali()) {
+            FiguraProfessionale figura;
             if (figuraDto.getId() != null) {
                 // Cerca una figura esistente con quell'ID
                 Optional<FiguraProfessionale> existing = existingFigure.stream()
-                        .filter(f -> f.getId().equals(figuraDto.getId()))
+                        .filter(f -> f.getId() != null && figuraDto.getId().equals(f.getId()))
                         .findFirst();
                 if (existing.isPresent()) {
                     // Aggiorna la figura esistente
-                    figuraProfessionaleMapper.updateFiguraProfessionaleFromDto(figuraDto, existing.get());
-                    updatedFigure.add(existing.get());
+                    figura = existing.get();
+                    figuraProfessionaleMapper.updateFiguraProfessionaleFromDto(figuraDto, figura);
                 } else {
                     // ID fornito ma non trovato, crea una nuova figura
-                    FiguraProfessionale newFigura = figuraProfessionaleMapper.toEntity(figuraDto);
-                    updatedFigure.add(figuraProfessionaleRepository.save(newFigura));
+                    log.warn("Figura con ID {} non trovata, creazione di una nuova figura", figuraDto.getId());
+                    figura = figuraProfessionaleMapper.toEntity(figuraDto);
                 }
             } else {
                 // Nessun ID, crea una nuova figura
-                FiguraProfessionale newFigura = figuraProfessionaleMapper.toEntity(figuraDto);
-                updatedFigure.add(figuraProfessionaleRepository.save(newFigura));
+                figura = figuraProfessionaleMapper.toEntity(figuraDto);
             }
+
+            // Salva la figura per garantire un ID valido
+            figura = figuraProfessionaleRepository.save(figura);
+            updatedFigure.add(figura);
         }
 
         // Sostituisci la collezione esistente con quella aggiornata
-        job.setFigureProfessionali(updatedFigure);
+        job.getFigureProfessionali().clear();
+        job.getFigureProfessionali().addAll(updatedFigure);
 
         // Salva l'aggiornamento
         Job updatedJob = jobRepository.save(job);
@@ -138,6 +143,7 @@ public class JobServiceImpl implements JobService {
         return updatedJobDto;
     }
 
+    
     @Override
     @Transactional
     public void deleteJob(Integer id, HeaderParams headerParams) throws NservicesException {

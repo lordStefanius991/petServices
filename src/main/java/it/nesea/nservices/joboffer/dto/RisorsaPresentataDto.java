@@ -1,0 +1,28 @@
+package it.nesea.nservices.joboffer.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PROTECTED)
+public class RisorsaPresentataDto {
+
+    Integer id;
+
+    @NotNull(message = "idJob non può essere nullo")
+    Integer idJob;
+
+    @NotNull(message = "idUtente non può essere nullo")
+    Short idUtente;
+
+    @NotNull(message = "costo non può essere nullo")
+    BigDecimal costo;
+
+    String feedback;
+}

@@ -58,6 +58,6 @@ public class FiguraProfessionale {
     private Set<Job> jobs = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_tipologia")
+    @JoinColumn(name = "id_tipologia_figura_professionale")
     private TipologiaFiguraProfessionale tipologia;
 }
