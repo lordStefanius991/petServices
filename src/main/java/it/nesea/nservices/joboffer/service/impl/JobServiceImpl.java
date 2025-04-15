@@ -5,6 +5,7 @@ import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.dto.ClienteDto;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.RestUtils;
+import it.nesea.nservices.joboffer.dto.CompetenzaDto;
 import it.nesea.nservices.joboffer.dto.FiguraProfessionaleDto;
 import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.entity.Job;
@@ -49,11 +50,6 @@ public class JobServiceImpl implements JobService {
     public JobDto createJob(JobDto jobDto, HeaderParams headerParams) throws NservicesException {
         log.info("Creazione di una nuova job offer per cliente con ID [{}] per utente [{}]", jobDto.getIdCliente(), headerParams.getUsername());
 
-        // Commentata la chiamata a findClientInfo
-        // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(jobDto.getIdCliente()));
-        // if (clienteDto == null) {
-        //     throw new NservicesException("Cliente non trovato", 404);
-        // }
 
         Priorita priorita = prioritaRepository.findByNome(jobDto.getPriorita())
                 .orElseThrow(() -> new NservicesException("Priorità non trovata: " + jobDto.getPriorita(), 404));
@@ -171,83 +167,53 @@ public class JobServiceImpl implements JobService {
         // Converti Entity in DTO
         JobDto jobDto = jobMapper.toDto(job);
 
-        // Popola il campo cliente
-       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
-        //if (clienteDto != null && clienteDto.getNome() != null) {
-       //     jobDto.setCliente(clienteDto.getNome());
-       // } else {
-      //      log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", job.getIdCliente());
-       // }
+        /* Popola il campo cliente  (lascio temporaneamente)
+        ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(job.getIdCliente()));
+        if (clienteDto != null && clienteDto.getNome() != null) {
+            jobDto.setCliente(clienteDto.getNome());
+        } else {
+            log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", job.getIdCliente());
+        }*/
 
         return jobDto;
     }
 
+
     @Override
     @Transactional(readOnly = true)
-    public List<JobDto> getAllJobsByClientId(Short clientId, HeaderParams headerParams) throws NservicesException {
-        log.info("Recupero tutte le job offer per cliente con ID [{}]", clientId);
+    public List<JobDto> searchJobsByFilters(Short prioritaId, Short idTipologia,
+                                            List<CompetenzaDto> competenze,
+                                            HeaderParams headerParams) throws NservicesException {
+        log.info("Ricerca job con filtri: prioritaId [{}], idTipologia [{}], competenze [{}], utente [{}]",
+                prioritaId, idTipologia, competenze, headerParams.getUsername());
 
-        // Cerca tutte le job offer per il clientId
-        List<Job> jobs = jobRepository.findByIdCliente(clientId);
-        if (jobs.isEmpty()) {
-            log.info("Nessuna job offer trovata per il cliente con ID [{}]", clientId);
-            return List.of();
+        // Validazione parametri
+        if (prioritaId != null) {
+            prioritaRepository.findById(prioritaId)
+                    .orElseThrow(() -> new NservicesException("Priorità non trovata con ID: " + prioritaId, 404));
+        }
+        if (idTipologia != null) {
+            tipologiaFiguraProfessionaleRepository.findById(idTipologia)
+                    .orElseThrow(() -> new NservicesException("Tipologia figura professionale non trovata con ID: " + idTipologia, 404));
         }
 
-        // Converti la lista di entità in una lista di DTO
-        List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
+        // Costruzione della Specification
+        var spec = it.nesea.nservices.joboffer.repository.JobSpecifications.searchJobs(prioritaId, idTipologia, competenze);
+        List<Job> jobs = jobRepository.findAll(spec);
 
-        // Popola il campo cliente
-       // ClienteDto clienteDto = findClientInfo(headerParams, String.valueOf(clientId));
-       // jobDtos.forEach(dto -> {
-       //     if (clienteDto != null && clienteDto.getNome() != null) {
-       //         dto.setCliente(clienteDto.getNome());
-        //    } else {
-        //        log.warn("Impossibile popolare il campo 'cliente': nome non trovato per clientId [{}]", clientId);
-        //    }
-       // });
-
-        return jobDtos;
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public List<JobDto> getAllJobsByPriorita(Short prioritaId, HeaderParams headerParams) throws NservicesException {
-        log.info("Recupero tutte le job offer con priorità ID [{}] per utente [{}]", prioritaId, headerParams.getUsername());
-
-        prioritaRepository.findById(prioritaId)
-                .orElseThrow(() -> new NservicesException("Priorità non trovata con ID: " + prioritaId, 404));
-
-        List<Job> jobs = jobRepository.findByPrioritaId(prioritaId);
         if (jobs.isEmpty()) {
-            log.info("Nessuna job offer trovata con priorità ID [{}]", prioritaId);
+            log.info("Nessuna job trovata con i filtri specificati");
             return List.of();
         }
 
         List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
+        log.info("Trovate {} job con i filtri specificati", jobDtos.size());
         return jobDtos;
     }
 
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<JobDto> getAllJobsByTipologiaFiguraProfessionale(Short idTipologia, HeaderParams headerParams) throws NservicesException {
-        log.info("Recupero tutte le job offer con tipologia figura professionale ID [{}] per utente [{}]", idTipologia, headerParams.getUsername());
 
-        // Verifica che l'id_tipologia esista
-        tipologiaFiguraProfessionaleRepository.findById(idTipologia)
-                .orElseThrow(() -> new NservicesException("Tipologia figura professionale non trovata con ID: " + idTipologia, 404));
 
-        // Recupera le job associate
-        List<Job> jobs = jobRepository.findByTipologiaFiguraProfessionaleId(idTipologia);
-        if (jobs.isEmpty()) {
-            log.info("Nessuna job offer trovata con tipologia figura professionale ID [{}]", idTipologia);
-            return List.of();
-        }
-
-        // Converti in DTO
-        List<JobDto> jobDtos = jobMapper.toDtoList(jobs);
-        return jobDtos;
-    }
 
 
     private ClienteDto findClientInfo(HeaderParams headerParams, String clientId) throws NservicesException {

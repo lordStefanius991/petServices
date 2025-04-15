@@ -6,6 +6,8 @@ import it.nesea.nservices.common.dto.BaseResponse;
 import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.ConstantUtils;
+import it.nesea.nservices.joboffer.dto.CompetenzaDto;
+import it.nesea.nservices.joboffer.dto.FiltroRicercaDto;
 import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.service.JobService;
 import jakarta.validation.Valid;
@@ -87,47 +89,23 @@ public class JobController {
 
     @Authorize
     @CheckEndpointPermission
-    @GetMapping("/all/{clientId}")
-    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByClient(
+    @PostMapping("/search")
+    public ResponseEntity<BaseResponse<List<JobDto>>> searchJobsByFilters(
             @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
             @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
             @RequestHeader(ConstantUtils.USERNAME) String username,
-            @PathVariable Short clientId) throws NservicesException {
-        log.info("Ricevuta richiesta per recuperare tutte le job offer per cliente con ID [{}]", clientId);
+            @Valid @RequestBody(required = false) FiltroRicercaDto filtri) throws NservicesException {
+        log.info("Ricevuta richiesta per ricerca job con filtri: {} per utente [{}]", filtri, username);
         HeaderParams headerParams = new HeaderParams(token, accessToken, username);
-        List<JobDto> jobs = jobService.getAllJobsByClientId(clientId, headerParams);
-        log.info("Job offer recuperate con successo: {}", jobs);
+        Short prioritaId = filtri != null ? filtri.getIdPriorita() : null;
+        Short idTipologia = filtri != null ? filtri.getIdTipologia() : null;
+        List<CompetenzaDto> competenze = filtri != null ? filtri.getCompetenze() : null;
+        List<JobDto> jobs = jobService.searchJobsByFilters(prioritaId, idTipologia, competenze, headerParams);
+        log.info("Job recuperate con successo: {}", jobs);
         return ResponseEntity.ok(BaseResponse.ok(jobs));
     }
 
 
-    @Authorize
-    @CheckEndpointPermission
-    @GetMapping("/all/priorita/{priorita}")
-    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByPriorita(
-            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
-            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
-            @RequestHeader(ConstantUtils.USERNAME) String username,
-            @PathVariable Short priorita) throws NservicesException {
-        log.info("Ricevuta richiesta per recuperare tutte le job offer con priorità ID [{}] per utente [{}]", priorita, username);
-        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
-        List<JobDto> jobs = jobService.getAllJobsByPriorita(priorita, headerParams);
-        log.info("Job offer con priorità ID [{}] recuperate con successo: {}", priorita, jobs);
-        return ResponseEntity.ok(BaseResponse.ok(jobs));
-    }
-
-    @GetMapping("/all/tipologia-figura-professionale/{idTipologia}")
-    public ResponseEntity<BaseResponse<List<JobDto>>> getAllJobsByTipologiaFiguraProfessionale(
-            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
-            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
-            @RequestHeader(ConstantUtils.USERNAME) String username,
-            @PathVariable Short idTipologia) throws NservicesException {
-        log.info("Ricevuta richiesta per recuperare tutte le job offer con tipologia figura professionale ID [{}] per utente [{}]", idTipologia, username);
-        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
-        List<JobDto> jobs = jobService.getAllJobsByTipologiaFiguraProfessionale(idTipologia, headerParams);
-        log.info("Job offer con tipologia figura professionale ID [{}] recuperate con successo: {}", idTipologia, jobs);
-        return ResponseEntity.ok(BaseResponse.ok(jobs));
-    }
 
 
 }
