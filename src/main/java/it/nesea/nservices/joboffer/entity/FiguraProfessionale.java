@@ -6,7 +6,9 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 @Entity
@@ -42,8 +44,9 @@ public class FiguraProfessionale {
             schema = "job_offer",
             joinColumns = @JoinColumn(name = "id_figura_professionale")
     )
-    @Column(name = "competenza")
-    private Set<String> mustHave = new HashSet<>();
+    @MapKeyColumn(name = "competenza")
+    @Column(name = "id_competenza")
+    private Map<String, Integer> mustHave = new HashMap<>();
 
     @ElementCollection
     @CollectionTable(
@@ -51,13 +54,15 @@ public class FiguraProfessionale {
             schema = "job_offer",
             joinColumns = @JoinColumn(name = "id_figura_professionale")
     )
-    @Column(name = "competenza")
-    private Set<String> niceToHave = new HashSet<>();
+    @MapKeyColumn(name = "competenza")
+    @Column(name = "id_competenza")
+    private Map<String, Integer> niceToHave = new HashMap<>();
 
-    @ManyToMany(mappedBy = "figureProfessionali", cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE})
+    @ManyToMany(mappedBy = "figureProfessionali")
     private Set<Job> jobs = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_tipologia_figura_professionale")
     private TipologiaFiguraProfessionale tipologia;
+
 }
