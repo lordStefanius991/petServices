@@ -5,15 +5,9 @@ import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.dto.ClienteDto;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.RestUtils;
-import it.nesea.nservices.joboffer.dto.CompetenzaDto;
-import it.nesea.nservices.joboffer.dto.FiguraProfessionaleDto;
-import it.nesea.nservices.joboffer.dto.JobDto;
-import it.nesea.nservices.joboffer.entity.Job;
-import it.nesea.nservices.joboffer.entity.Priorita;
-import it.nesea.nservices.joboffer.entity.Stato;
-import it.nesea.nservices.joboffer.entity.FiguraProfessionale;
-import it.nesea.nservices.joboffer.mapper.FiguraProfessionaleMapper;
-import it.nesea.nservices.joboffer.mapper.JobMapper;
+import it.nesea.nservices.joboffer.dto.*;
+import it.nesea.nservices.joboffer.entity.*;
+import it.nesea.nservices.joboffer.mapper.*;
 import it.nesea.nservices.joboffer.repository.*;
 import it.nesea.nservices.joboffer.service.JobService;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +32,10 @@ public class JobServiceImpl implements JobService {
     private final FiguraProfessionaleRepository figuraProfessionaleRepository;
     private final TipologiaFiguraProfessionaleRepository tipologiaFiguraProfessionaleRepository;
     private final FiguraProfessionaleMapper figuraProfessionaleMapper;
+    private final TipologiaFiguraProfessionaleMapper tipologiaFiguraProfessionaleMapper;
+    private final PrioritaMapper prioritaMapper;
+    private final StatoMapper statoMapper;
+
 
     @Value("${gestione.commesse.clienti.cercaPerId}")
     private String gestioneCommesseUrl;
@@ -212,6 +210,35 @@ public class JobServiceImpl implements JobService {
     }
 
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<TipologiaFiguraProfessionaleDto> findAllTipologiaFiguraProfessionale(HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero tutte le tipologie di figura professionale per utente [{}]", headerParams.getUsername());
+        List<TipologiaFiguraProfessionale> tipologie = tipologiaFiguraProfessionaleRepository.findAll();
+        List<TipologiaFiguraProfessionaleDto> dtos = tipologiaFiguraProfessionaleMapper.toDtoList(tipologie);
+        log.info("Recuperate {} tipologie di figura professionale", dtos.size());
+        return dtos;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PrioritaDto> findAllPriorita(HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero tutte le priorità per utente [{}]", headerParams.getUsername());
+        List<Priorita> priorita = prioritaRepository.findAll();
+        List<PrioritaDto> dtos = prioritaMapper.toDtoList(priorita);
+        log.info("Recuperate {} priorità", dtos.size());
+        return dtos;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<StatoDto> findAllStato(HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero tutti gli stati per utente [{}]", headerParams.getUsername());
+        List<Stato> stati = statoRepository.findAll();
+        List<StatoDto> dtos = statoMapper.toDtoList(stati);
+        log.info("Recuperati {} stati", dtos.size());
+        return dtos;
+    }
 
 
 

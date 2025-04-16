@@ -6,9 +6,7 @@ import it.nesea.nservices.common.dto.BaseResponse;
 import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.ConstantUtils;
-import it.nesea.nservices.joboffer.dto.CompetenzaDto;
-import it.nesea.nservices.joboffer.dto.FiltroRicercaDto;
-import it.nesea.nservices.joboffer.dto.JobDto;
+import it.nesea.nservices.joboffer.dto.*;
 import it.nesea.nservices.joboffer.service.JobService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -105,7 +103,47 @@ public class JobController {
         return ResponseEntity.ok(BaseResponse.ok(jobs));
     }
 
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/tipologie")
+    public ResponseEntity<BaseResponse<List<TipologiaFiguraProfessionaleDto>>> findAllTipologiaFiguraProfessionale(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le tipologie di figura professionale per utente [{}]", username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<TipologiaFiguraProfessionaleDto> tipologie = jobService.findAllTipologiaFiguraProfessionale(headerParams);
+        log.info("Tipologie recuperate con successo: {}", tipologie.size());
+        return ResponseEntity.ok(BaseResponse.ok(tipologie));
+    }
 
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/priorita")
+    public ResponseEntity<BaseResponse<List<PrioritaDto>>> findAllPriorita(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le priorità per utente [{}]", username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<PrioritaDto> priorita = jobService.findAllPriorita(headerParams);
+        log.info("Priorità recuperate con successo: {}", priorita.size());
+        return ResponseEntity.ok(BaseResponse.ok(priorita));
+    }
+
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/stati")
+    public ResponseEntity<BaseResponse<List<StatoDto>>> findAllStato(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutti gli stati per utente [{}]", username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<StatoDto> stati = jobService.findAllStato(headerParams);
+        log.info("Stati recuperati con successo: {}", stati.size());
+        return ResponseEntity.ok(BaseResponse.ok(stati));
+    }
 
 
 }
