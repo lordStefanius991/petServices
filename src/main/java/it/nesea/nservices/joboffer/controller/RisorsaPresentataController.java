@@ -6,6 +6,7 @@ import it.nesea.nservices.common.dto.BaseResponse;
 import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.exception.NservicesException;
 import it.nesea.nservices.common.utils.ConstantUtils;
+import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.dto.RisorsaPresentataDto;
 import it.nesea.nservices.joboffer.service.RisorsaPresentataService;
 import jakarta.validation.Valid;
@@ -13,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -68,4 +71,21 @@ public class RisorsaPresentataController {
         log.info("Risorsa presentata con ID [{}] eliminata con successo", id);
         return ResponseEntity.ok(BaseResponse.ok(null));
     }
+
+    @Authorize
+    @CheckEndpointPermission
+    @GetMapping("/all/{id}")
+    public ResponseEntity<BaseResponse<List<RisorsaPresentataDto>>> findAllRisorsePresentateByIdJob(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Integer id) throws NservicesException {
+        log.info("Ricevuta richiesta per recuperare tutte le Risorse Presentate con Job ID [{}] per utente [{}]", id, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<RisorsaPresentataDto> risorsePresentate = risorsaPresentataService.findAllRisorsePresentateByIdJob(id, headerParams);
+        log.info("Risorse Presentate recuperate con successo: {}", risorsePresentate);
+        return ResponseEntity.ok(BaseResponse.ok(risorsePresentate));
+    }
+
+
 }

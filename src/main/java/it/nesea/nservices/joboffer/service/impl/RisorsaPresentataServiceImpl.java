@@ -2,6 +2,7 @@ package it.nesea.nservices.joboffer.service.impl;
 
 import it.nesea.nservices.common.dto.HeaderParams;
 import it.nesea.nservices.common.exception.NservicesException;
+import it.nesea.nservices.joboffer.dto.JobDto;
 import it.nesea.nservices.joboffer.dto.RisorsaPresentataDto;
 import it.nesea.nservices.joboffer.entity.Job;
 import it.nesea.nservices.joboffer.entity.RisorsaPresentata;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -89,5 +91,25 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
         // Elimina solo il record di RisorsaPresentata
         risorsaPresentataRepository.delete(risorsa);
         log.info("Risorsa presentata con ID [{}] eliminata con successo", id);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<RisorsaPresentataDto> findAllRisorsePresentateByIdJob(Integer id, HeaderParams headerParams) throws NservicesException {
+        log.info("Recupero risorse presentate con ID JOB [{}] per utente [{}]", id, headerParams.getUsername());
+
+        // Trova la risorsa presentata esistente
+        List<RisorsaPresentata> risorsePres = risorsaPresentataRepository.findByJob_Id(id);
+
+        if (risorsePres.isEmpty()) {
+            log.info("Nessuna risorsa presentata per il job con id [{}]", id);
+            return List.of(); // Restituisci una lista vuota
+        }
+
+        // Converti la lista di entità in una lista di DTO
+        List<RisorsaPresentataDto> risorsePresDto = risorsaPresentataMapper.toDtoList(risorsePres);
+
+        return risorsePresDto;
     }
 }

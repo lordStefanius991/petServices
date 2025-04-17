@@ -18,6 +18,7 @@ public interface RisorsaPresentataMapper {
     @Mapping(source = "job.id", target = "idJob")
     RisorsaPresentataDto toDto(RisorsaPresentata entity);
 
+    @Mapping(source = "job.id", target = "idJob")
     List<RisorsaPresentataDto> toDtoList(List<RisorsaPresentata> entities);
 
     @Mapping(target = "id", ignore = true)
