@@ -141,23 +141,46 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
 
         //per TIZIANO
         //mi sono crato a mano questa rest template che vedi di seguito----------->
+//        List<UserSkillsDto> userSkillsList;
+//        try {
+//            HttpHeaders headers = new HttpHeaders();
+//            headers.set("Authorization", headerParams.getIdToken());
+//            headers.set("Access-Token", headerParams.getAccessToken()); // Corretto da "access_token" a "Access-Token"
+//            headers.set("username", headerParams.getUsername());
+//            HttpEntity<?> entity = new HttpEntity<>(headers);
+//
+//            RestTemplate restTemplate = new RestTemplate();
+//            ResponseEntity<List<UserSkillsDto>> response = restTemplate.exchange(
+//                    skillsMappingUrl,
+//                    HttpMethod.GET,
+//                    entity,
+//                    new ParameterizedTypeReference<List<UserSkillsDto>>() {}
+//            );
+//
+//            userSkillsList = response.getBody();
+//            if (userSkillsList == null) {
+//                log.warn("Risposta del servizio gestione-skills non contiene dati per i dipendenti");
+//                return List.of();
+//            }
+//        } catch (HttpClientErrorException e) {
+//            log.error("Errore HTTP dal servizio: status={}, response={}", e.getStatusCode(), e.getResponseBodyAsString());
+//            throw new NservicesException("Errore durante il recupero delle informazioni dell'utente: " + e.getStatusCode(), e.getStatusCode().value());
+//        } catch (Exception e) {
+//            log.error("Errore generico durante la chiamata: {}", e.getMessage(), e);
+//            throw new NservicesException("Errore durante il recupero delle informazioni dell'utente", 500);
+//        }
+        /*Inizio modifica*/
+
         List<UserSkillsDto> userSkillsList;
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("Authorization", headerParams.getIdToken());
-            headers.set("Access-Token", headerParams.getAccessToken()); // Corretto da "access_token" a "Access-Token"
-            headers.set("username", headerParams.getUsername());
-            HttpEntity<?> entity = new HttpEntity<>(headers);
-
-            RestTemplate restTemplate = new RestTemplate();
-            ResponseEntity<List<UserSkillsDto>> response = restTemplate.exchange(
+            userSkillsList = RestUtils.callApiWithExchangeForList(
+                    headerParams,
                     skillsMappingUrl,
                     HttpMethod.GET,
-                    entity,
+                    null,
                     new ParameterizedTypeReference<List<UserSkillsDto>>() {}
             );
 
-            userSkillsList = response.getBody();
             if (userSkillsList == null) {
                 log.warn("Risposta del servizio gestione-skills non contiene dati per i dipendenti");
                 return List.of();
@@ -169,6 +192,8 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
             log.error("Errore generico durante la chiamata: {}", e.getMessage(), e);
             throw new NservicesException("Errore durante il recupero delle informazioni dell'utente", 500);
         }
+
+        /*Fine modfica*/
 
         //l'alternativa era la chiamata al Common  (fallisce) Non trovo un metodo con RestTemplate sul common che mi permetta di chiamarlo
         //questi parametri   .    -puoi decommentare--->
