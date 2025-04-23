@@ -17,4 +17,7 @@ public interface RisorsaPresentataService {
 
     List<RisorsaPresentataDto> findAllRisorsePresentateByIdJob(Integer id, HeaderParams headerParams) throws NservicesException;
 
+    List<RisorsaPresentataDto> generateRisorsePresentateFromJob(Integer idJob, HeaderParams headerParams) throws NservicesException;
+
+    void deleteRisorsePresentateByIdJob(Integer idJob, HeaderParams headerParams) throws NservicesException;
 }

@@ -19,10 +19,12 @@ public class RisorsaPresentataDto {
     Integer idJob;
 
     @NotNull(message = "idUtente non può essere nullo")
-    Short idUtente;
+    Integer idUtente;
 
     @NotNull(message = "costo non può essere nullo")
     BigDecimal costo;
+
+    BigDecimal percentualeCorrispondenza;
 
     String feedback;
 }

@@ -15,7 +15,7 @@ import java.util.Set;
 @Table(name = "figura_professionale", schema = "job_offer")
 @Getter
 @Setter
-@ToString
+@ToString(exclude = "jobs")
 public class FiguraProfessionale {
 
     @Id

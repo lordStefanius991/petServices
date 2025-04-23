@@ -26,7 +26,7 @@ public class RisorsaPresentata {
     private Job job;
 
     @Column(name = "id_utente", nullable = false)
-    private Short idUtente;
+    private Integer idUtente;
 
     @Column(name = "costo", nullable = false)
     private BigDecimal costo;

@@ -88,4 +88,21 @@ public class RisorsaPresentataController {
     }
 
 
+
+    @Authorize
+    //@CheckEndpointPermission
+    @PostMapping("/generate-from-job/{idJob}")
+    public ResponseEntity<BaseResponse<List<RisorsaPresentataDto>>> generateRisorsePresentateFromJob(
+            @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
+            @RequestHeader(ConstantUtils.ACCESS_TOKEN) String accessToken,
+            @RequestHeader(ConstantUtils.USERNAME) String username,
+            @PathVariable Integer idJob) throws NservicesException {
+        log.info("Ricevuta richiesta per generare risorse presentate per job [{}] per utente [{}]", idJob, username);
+        HeaderParams headerParams = new HeaderParams(token, accessToken, username);
+        List<RisorsaPresentataDto> createdRisorse = risorsaPresentataService.generateRisorsePresentateFromJob(idJob, headerParams);
+        log.info("Generate {} risorse presentate per il job [{}]", createdRisorse.size(), idJob);
+        return ResponseEntity.ok(BaseResponse.ok(createdRisorse));
+    }
+
+
 }

@@ -23,6 +23,5 @@ public interface RisorsaPresentataMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "job", ignore = true)
-    @Mapping(target = "percentualeCorrispondenza", ignore = true)
     void updateFromDto(RisorsaPresentataDto dto, @MappingTarget RisorsaPresentata entity);
 }
