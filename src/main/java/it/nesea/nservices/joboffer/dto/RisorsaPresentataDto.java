@@ -27,4 +27,7 @@ public class RisorsaPresentataDto {
     BigDecimal percentualeCorrispondenza;
 
     String feedback;
+
+    String nome;
+    String cognome;
 }

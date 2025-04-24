@@ -43,7 +43,7 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
     private final RisorsaPresentataRepository risorsaPresentataRepository;
     private final RisorsaPresentataMapper risorsaPresentataMapper;
     private final JobRepository jobRepository;
-   // private final GestioneUtentiCache gestioneUtentiCache;
+    private final GestioneUtentiCache gestioneUtentiCache;
 
     @Value("${skillsMapping.getAllUsersWithSkills}")
     private String skillsMappingUrl;
@@ -115,7 +115,7 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
     public List<RisorsaPresentataDto> findAllRisorsePresentateByIdJob(Integer id, HeaderParams headerParams) throws NservicesException {
         log.info("Recupero risorse presentate con ID JOB [{}] per utente [{}]", id, headerParams.getUsername());
 
-        // Trova la risorsa presentata esistente
+        // Trova le risorse presentate esistenti
         List<RisorsaPresentata> risorsePres = risorsaPresentataRepository.findByJob_Id(id);
 
         if (risorsePres.isEmpty()) {
@@ -126,8 +126,23 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
         // Converti la lista di entità in una lista di DTO
         List<RisorsaPresentataDto> risorsePresDto = risorsaPresentataMapper.toDtoList(risorsePres);
 
+        // Popola nome e cognome per ogni DTO
+        for (RisorsaPresentataDto risorsaDto : risorsePresDto) {
+            UserInfoDto userInfo = gestioneUtentiCache.getUser(risorsaDto.getIdUtente());
+            if (userInfo != null) {
+                risorsaDto.setNome(userInfo.getName());
+                risorsaDto.setCognome(userInfo.getLastname());
+            } else {
+                log.warn("Impossibile recuperare informazioni per l'utente con ID [{}]", risorsaDto.getIdUtente());
+                risorsaDto.setNome(null);
+                risorsaDto.setCognome(null);
+            }
+        }
+
         return risorsePresDto;
     }
+
+
     @Override
     @Transactional
     public List<RisorsaPresentataDto> generateRisorsePresentateFromJob(Integer idJob, HeaderParams headerParams) throws NservicesException {
@@ -139,38 +154,7 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
         deleteRisorsePresentateByIdJob(idJob, headerParams);
 
 
-        //per TIZIANO
-        //mi sono crato a mano questa rest template che vedi di seguito----------->
-//        List<UserSkillsDto> userSkillsList;
-//        try {
-//            HttpHeaders headers = new HttpHeaders();
-//            headers.set("Authorization", headerParams.getIdToken());
-//            headers.set("Access-Token", headerParams.getAccessToken()); // Corretto da "access_token" a "Access-Token"
-//            headers.set("username", headerParams.getUsername());
-//            HttpEntity<?> entity = new HttpEntity<>(headers);
-//
-//            RestTemplate restTemplate = new RestTemplate();
-//            ResponseEntity<List<UserSkillsDto>> response = restTemplate.exchange(
-//                    skillsMappingUrl,
-//                    HttpMethod.GET,
-//                    entity,
-//                    new ParameterizedTypeReference<List<UserSkillsDto>>() {}
-//            );
-//
-//            userSkillsList = response.getBody();
-//            if (userSkillsList == null) {
-//                log.warn("Risposta del servizio gestione-skills non contiene dati per i dipendenti");
-//                return List.of();
-//            }
-//        } catch (HttpClientErrorException e) {
-//            log.error("Errore HTTP dal servizio: status={}, response={}", e.getStatusCode(), e.getResponseBodyAsString());
-//            throw new NservicesException("Errore durante il recupero delle informazioni dell'utente: " + e.getStatusCode(), e.getStatusCode().value());
-//        } catch (Exception e) {
-//            log.error("Errore generico durante la chiamata: {}", e.getMessage(), e);
-//            throw new NservicesException("Errore durante il recupero delle informazioni dell'utente", 500);
-//        }
-        /*Inizio modifica*/
-
+        //chiamata a Skill Mapping e gestione lista
         List<UserSkillsDto> userSkillsList;
         try {
             userSkillsList = RestUtils.callApiWithExchangeForList(
@@ -192,31 +176,6 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
             log.error("Errore generico durante la chiamata: {}", e.getMessage(), e);
             throw new NservicesException("Errore durante il recupero delle informazioni dell'utente", 500);
         }
-
-        /*Fine modfica*/
-
-        //l'alternativa era la chiamata al Common  (fallisce) Non trovo un metodo con RestTemplate sul common che mi permetta di chiamarlo
-        //questi parametri   .    -puoi decommentare--->
-        /*
-        // Chiama il servizio esterno per ottenere gli utenti con le loro competenze
-    BaseResponse<Object> utentiSkills = RestUtils.callApiWithExchangeForGenericBaseResponse(
-            headerParams, skillsMappingUrl, HttpMethod.GET, null, Object.class
-    );
-
-    // Controllo se la risposta o i dati sono null
-    if (utentiSkills == null || utentiSkills.getData() == null) {
-        log.warn("Risposta del servizio gestione-skills non contiene dati per i dipendenti");
-        return List.of();
-    }
-
-    // Deserializzo manualmente il risultato in List<UserSkillsDto>
-    ObjectMapper objectMapper = new ObjectMapper();
-    List<UserSkillsDto> userskillsDto = objectMapper.convertValue(
-            utentiSkills.getData(),
-            new TypeReference<List<UserSkillsDto>>() {}
-    );
-         */
-
 
 
         // Accorpa Must Have e Nice Have dalle figure professionali associate al job
@@ -257,10 +216,14 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
             // Ricava la percentuale sulla base degli elementi trovati
             double percentualeCorrispondenza = (double) matchingSkills / requiredSkills.size() * 100;
 
+
+            UserInfoDto userInfo = gestioneUtentiCache.getUser(utente.getEmail());
+
+
             // Crea una nuova RisorsaPresentata
             RisorsaPresentataDto risorsaDto = new RisorsaPresentataDto();
             risorsaDto.setIdJob(idJob);
-            risorsaDto.setIdUtente(1); //cambiamo in seguito.  FInche la cache mi da problemi non riesco a recuperare l'idUtente
+            risorsaDto.setIdUtente(userInfo.getId());
             risorsaDto.setCosto(BigDecimal.ZERO); // Costo fisso a 0 come richiesto
             risorsaDto.setPercentualeCorrispondenza(BigDecimal.valueOf(percentualeCorrispondenza));
             risorsaDto.setFeedback(null); // Feedback null come richiesto
