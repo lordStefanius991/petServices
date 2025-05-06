@@ -28,6 +28,9 @@ public class RisorsaPresentata {
     @Column(name = "id_utente", nullable = false)
     private Integer idUtente;
 
+    @Column(name = "id_figura_professionale", nullable = false)
+    private Short idFiguraProfessionale;
+
     @Column(name = "costo", nullable = false)
     private BigDecimal costo;
 
@@ -36,6 +39,7 @@ public class RisorsaPresentata {
 
     @Column(name = "feedback", length = 500)
     private String feedback;
+
 
 
     @PrePersist

@@ -142,7 +142,6 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
         return risorsePresDto;
     }
 
-
     @Override
     @Transactional
     public List<RisorsaPresentataDto> generateRisorsePresentateFromJob(Integer idJob, HeaderParams headerParams) throws NservicesException {
@@ -153,8 +152,7 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
 
         deleteRisorsePresentateByIdJob(idJob, headerParams);
 
-
-        //chiamata a Skill Mapping e gestione lista
+        // Chiamata a Skill Mapping e gestione lista
         List<UserSkillsDto> userSkillsList;
         try {
             userSkillsList = RestUtils.callApiWithExchangeForList(
@@ -177,62 +175,63 @@ public class RisorsaPresentataServiceImpl implements RisorsaPresentataService {
             throw new NservicesException("Errore durante il recupero delle informazioni dell'utente", 500);
         }
 
+        // Crea la lista di RisorsaPresentataDto da aggiungere alla fine nella tabella
+        List<RisorsaPresentataDto> createdRisorse = new ArrayList<>();
 
-        // Accorpa Must Have e Nice Have dalle figure professionali associate al job
-        List<String> requiredSkills = new ArrayList<>();
-        if (job.getFigureProfessionali() != null) {
+        // Itera su ogni FiguraProfessionale del Job
+        if (job.getFigureProfessionali() != null && !job.getFigureProfessionali().isEmpty()) {
             for (FiguraProfessionale figura : job.getFigureProfessionali()) {
+                // Raccogli le competenze specifiche di questa FiguraProfessionale
+                List<String> requiredSkills = new ArrayList<>();
                 if (figura.getMustHave() != null) {
                     requiredSkills.addAll(figura.getMustHave().keySet());
                 }
                 if (figura.getNiceToHave() != null) {
                     requiredSkills.addAll(figura.getNiceToHave().keySet());
                 }
-            }
-        }
 
-        if (requiredSkills.isEmpty()) {
-            log.info("Nessuna competenza (mustHave o niceToHave) trovata per il job [{}]", idJob);
+                if (requiredSkills.isEmpty()) {
+                    log.info("Nessuna competenza (mustHave o niceToHave) trovata per la FiguraProfessionale [{}] del job [{}]", figura.getId(), idJob);
+                    continue; // Salta questa FiguraProfessionale
+                }
+
+                // Esegui il confronto per ogni utente
+                for (UserSkillsDto utente : userSkillsList) {
+                    if (utente.getSkills() == null || utente.getSkills().isEmpty()) {
+                        continue; // Salta se l'utente non ha competenze
+                    }
+
+                    // Calcola la percentuale di corrispondenza
+                    long matchingSkills = utente.getSkills().stream()
+                            .filter(skill -> requiredSkills.contains(skill.getName()))
+                            .count();
+                    if (matchingSkills == 0) {
+                        continue; // Salta se nessuna competenza corrisponde
+                    }
+
+                    // Ricava la percentuale sulla base degli elementi trovati
+                    double percentualeCorrispondenza = (double) matchingSkills / requiredSkills.size() * 100;
+
+                    UserInfoDto userInfo = gestioneUtentiCache.getUser(utente.getEmail());
+
+                    // Crea una nuova RisorsaPresentata
+                    RisorsaPresentataDto risorsaDto = new RisorsaPresentataDto();
+                    risorsaDto.setIdJob(idJob);
+                    risorsaDto.setIdUtente(userInfo.getId());
+                    risorsaDto.setCosto(BigDecimal.ZERO); // Costo fisso a 0 come richiesto
+                    risorsaDto.setPercentualeCorrispondenza(BigDecimal.valueOf(percentualeCorrispondenza));
+                    risorsaDto.setFeedback(null); // Feedback null come richiesto
+                    risorsaDto.setIdFiguraProfessionale(figura.getId()); // Imposta l'ID della FiguraProfessionale corrente
+
+                    // Salva la risorsa utilizzando il metodo esistente
+                    RisorsaPresentataDto savedRisorsa = createRisorsaPresentata(risorsaDto, headerParams);
+                    createdRisorse.add(savedRisorsa);
+                }
+            }
+        } else {
+            log.info("Nessuna FiguraProfessionale trovata per il job [{}]", idJob);
             return List.of();
         }
-
-        // Crea la lista di RisorsaPresentataDto da aggiungere alla fine nella tabella
-        List<RisorsaPresentataDto> createdRisorse = new ArrayList<>();
-
-        // Esegui il confronto per ogni skills di utente
-        for (UserSkillsDto utente : userSkillsList) {
-            if (utente.getSkills() == null || utente.getSkills().isEmpty()) {
-                continue; // Salta se l'utente non ha competenze
-            }
-
-            // Calcola la percentuale di corrispondenza
-            long matchingSkills = utente.getSkills().stream()
-                    .filter(skill -> requiredSkills.contains(skill.getName()))
-                    .count();
-            if (matchingSkills == 0) {
-                continue; // Salta se nessuna competenza corrisponde
-            }
-
-            // Ricava la percentuale sulla base degli elementi trovati
-            double percentualeCorrispondenza = (double) matchingSkills / requiredSkills.size() * 100;
-
-
-            UserInfoDto userInfo = gestioneUtentiCache.getUser(utente.getEmail());
-
-
-            // Crea una nuova RisorsaPresentata
-            RisorsaPresentataDto risorsaDto = new RisorsaPresentataDto();
-            risorsaDto.setIdJob(idJob);
-            risorsaDto.setIdUtente(userInfo.getId());
-            risorsaDto.setCosto(BigDecimal.ZERO); // Costo fisso a 0 come richiesto
-            risorsaDto.setPercentualeCorrispondenza(BigDecimal.valueOf(percentualeCorrispondenza));
-            risorsaDto.setFeedback(null); // Feedback null come richiesto
-
-            // Salva la risorsa utilizzando il metodo esistente
-            RisorsaPresentataDto savedRisorsa = createRisorsaPresentata(risorsaDto, headerParams);
-            createdRisorse.add(savedRisorsa);
-        }
-
         log.info("Create {} risorse presentate per il job [{}]", createdRisorse.size(), idJob);
         return createdRisorse;
     }
