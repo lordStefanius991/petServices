@@ -20,6 +20,7 @@
         <nservices-common-library.version>0.1.0</nservices-common-library.version>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
+        <spring-cloud-eureka.version>4.1.1</spring-cloud-eureka.version>
     </properties>
 
     <dependencies>
