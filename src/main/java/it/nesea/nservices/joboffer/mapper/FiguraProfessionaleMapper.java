@@ -17,13 +17,14 @@ public interface FiguraProfessionaleMapper {
     // Converte l'entità FiguraProfessionale in DTO, mappando mustHave, niceToHave e il nome della tipologia
     @Mapping(target = "mustHave", source = "mustHave", qualifiedByName = "mapMustHaveToDto")
     @Mapping(target = "niceToHave", source = "niceToHave", qualifiedByName = "mapNiceToHaveToDto")
-    @Mapping(target = "tipologia", source = "tipologia.nome") // Mappa il nome della tipologia
+    @Mapping(target = "idTipologia", source = "tipologia.id")
+    @Mapping(target = "tipologia", source = "tipologia.nome")
     FiguraProfessionaleDto toDto(FiguraProfessionale figuraProfessionale);
 
     // Converte il DTO FiguraProfessionaleDto in entità, ignorando il campo tipologia (non serve nell'entità)
     @Mapping(target = "mustHave", source = "mustHave", qualifiedByName = "mapMustHaveToEntity")
     @Mapping(target = "niceToHave", source = "niceToHave", qualifiedByName = "mapNiceToHaveToEntity")
-    @Mapping(target = "tipologia", ignore = true) // Ignora il campo tipologia in input
+    @Mapping(target = "tipologia.id", source = "idTipologia") // Mappa idTipologia a tipologia.id
     FiguraProfessionale toEntity(FiguraProfessionaleDto figuraProfessionaleDto);
 
     // Converte una lista di DTO in lista di entità
@@ -35,7 +36,7 @@ public interface FiguraProfessionaleMapper {
     // Aggiorna un'entità esistente con i dati del DTO, mappando mustHave, niceToHave e ignorando tipologia
     @Mapping(target = "mustHave", source = "mustHave", qualifiedByName = "mapMustHaveToEntity")
     @Mapping(target = "niceToHave", source = "niceToHave", qualifiedByName = "mapNiceToHaveToEntity")
-    @Mapping(target = "tipologia", ignore = true) // Ignora il campo tipologia in aggiornamento
+    @Mapping(target = "tipologia.id", source = "idTipologia")
     void updateFiguraProfessionaleFromDto(FiguraProfessionaleDto figuraProfessionaleDto, @MappingTarget FiguraProfessionale figuraProfessionale);
 
     // Converte il Map<String, Integer> di mustHave in un Set<CompetenzaDto> per il DTO

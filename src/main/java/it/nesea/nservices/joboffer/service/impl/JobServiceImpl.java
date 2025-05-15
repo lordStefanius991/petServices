@@ -48,12 +48,13 @@ public class JobServiceImpl implements JobService {
     public JobDto createJob(JobDto jobDto, HeaderParams headerParams) throws NservicesException {
         log.info("Creazione di una nuova job offer per cliente con ID [{}] per utente [{}]", jobDto.getIdCliente(), headerParams.getUsername());
 
-
+        // Trova Priorita e Stato
         Priorita priorita = prioritaRepository.findByNome(jobDto.getPriorita())
                 .orElseThrow(() -> new NservicesException("Priorità non trovata: " + jobDto.getPriorita(), 404));
         Stato stato = statoRepository.findByNome(jobDto.getStato())
                 .orElseThrow(() -> new NservicesException("Stato non trovato: " + jobDto.getStato(), 404));
 
+        // Converte il DTO in entità
         Job job = jobMapper.toEntity(jobDto);
         job.setPriorita(priorita);
         job.setStato(stato);
@@ -61,15 +62,25 @@ public class JobServiceImpl implements JobService {
         // Salva le entità FiguraProfessionale prima di salvare la Job
         if (job.getFigureProfessionali() != null && !job.getFigureProfessionali().isEmpty()) {
             for (FiguraProfessionale figura : job.getFigureProfessionali()) {
+                // Valida e imposta la TipologiaFiguraProfessionale
+                Short idTipologia = figuraProfessionaleMapper.toDto(figura).getIdTipologia();
+                if (idTipologia != null) {
+                    TipologiaFiguraProfessionale tipologia = tipologiaFiguraProfessionaleRepository.findById(idTipologia)
+                            .orElseThrow(() -> new NservicesException("Tipologia figura professionale non trovata con ID: " + idTipologia, 404));
+                    figura.setTipologia(tipologia);
+                } else {
+                    throw new NservicesException("idTipologia non può essere nullo per la figura professionale", 400);
+                }
                 figuraProfessionaleRepository.save(figura);
             }
         }
 
+        // Salva il Job
         Job savedJob = jobRepository.save(job);
         log.info("Job offer salvata con ID: {}", savedJob.getId());
 
+        // Converti in DTO per la risposta
         JobDto savedJobDto = jobMapper.toDto(savedJob);
-        // savedJobDto.setCliente(clienteDto.getNome());
         return savedJobDto;
     }
 
@@ -117,6 +128,15 @@ public class JobServiceImpl implements JobService {
             } else {
                 // Nessun ID, crea una nuova figura
                 figura = figuraProfessionaleMapper.toEntity(figuraDto);
+            }
+
+            // Valida e imposta la TipologiaFiguraProfessionale
+            if (figuraDto.getIdTipologia() != null) {
+                TipologiaFiguraProfessionale tipologia = tipologiaFiguraProfessionaleRepository.findById(figuraDto.getIdTipologia())
+                        .orElseThrow(() -> new NservicesException("Tipologia figura professionale non trovata con ID: " + figuraDto.getIdTipologia(), 404));
+                figura.setTipologia(tipologia);
+            } else {
+                throw new NservicesException("idTipologia non può essere nullo per la figura professionale", 400);
             }
 
             // Salva la figura per garantire un ID valido

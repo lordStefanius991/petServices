@@ -25,7 +25,7 @@ public class JobDto {
     @NotNull(message = "priorita non può essere nulla")
     String priorita;
 
-    @NotNull(message = "dataInizioAttivita non può essere nulla")
+
     LocalDate dataInizioAttivita;
 
     LocalDate dataFineAttivita;
@@ -39,17 +39,14 @@ public class JobDto {
     @Size(max = 255, message = "pm non può superare i 255 caratteri")
     String pm;
 
-    @NotNull(message = "descrizioneProgetto non può essere nulla")
     @Size(max = 3000, message = "descrizioneProgetto non può superare i 3000 caratteri")
     String descrizioneProgetto;
 
-    @NotNull(message = "numeroRisorseRichieste non può essere nullo")
     Short numeroRisorseRichieste;
 
     @Size(max = 1000, message = "note non può superare i 1000 caratteri")
     String note;
 
-    @NotNull(message = "stato non può essere nullo")
     String stato;
 
     Set<FiguraProfessionaleDto> figureProfessionali;

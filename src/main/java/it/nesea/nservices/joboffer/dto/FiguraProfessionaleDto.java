@@ -26,5 +26,6 @@ public class FiguraProfessionaleDto {
     BigDecimal tariffaRichiesta;
     Set<CompetenzaDto> mustHave;
     Set<CompetenzaDto> niceToHave;
+    Short idTipologia;
     String tipologia;
 }
