@@ -90,7 +90,7 @@ public class RisorsaPresentataController {
 
 
     @Authorize
-    //@CheckEndpointPermission
+    @CheckEndpointPermission
     @PostMapping("/generate-from-job/{idJob}")
     public ResponseEntity<BaseResponse<List<RisorsaPresentataDto>>> generateRisorsePresentateFromJob(
             @RequestHeader(ConstantUtils.AUTHORIZATION) String token,
