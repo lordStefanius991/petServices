@@ -105,7 +105,6 @@ public class JobServiceImpl implements JobService {
         job.setStato(stato);
 
         // Gestione delle FigureProfessionali
-        Set<FiguraProfessionale> existingFigure = job.getFigureProfessionali();
         Set<FiguraProfessionale> updatedFigure = new HashSet<>();
 
         // Converti i DTO in entità e aggiorna o crea
@@ -113,17 +112,14 @@ public class JobServiceImpl implements JobService {
             FiguraProfessionale figura;
             if (figuraDto.getId() != null) {
                 // Cerca una figura esistente con quell'ID
-                Optional<FiguraProfessionale> existing = existingFigure.stream()
-                        .filter(f -> f.getId() != null && figuraDto.getId().equals(f.getId()))
-                        .findFirst();
-                if (existing.isPresent()) {
+                figura = figuraProfessionaleRepository.findById(figuraDto.getId())
+                        .orElseGet(() -> {
+                            log.warn("Figura con ID {} non trovata, creazione di una nuova figura", figuraDto.getId());
+                            return figuraProfessionaleMapper.toEntity(figuraDto);
+                        });
+                if (figura.getId() != null) {
                     // Aggiorna la figura esistente
-                    figura = existing.get();
                     figuraProfessionaleMapper.updateFiguraProfessionaleFromDto(figuraDto, figura);
-                } else {
-                    // ID fornito ma non trovato, crea una nuova figura
-                    log.warn("Figura con ID {} non trovata, creazione di una nuova figura", figuraDto.getId());
-                    figura = figuraProfessionaleMapper.toEntity(figuraDto);
                 }
             } else {
                 // Nessun ID, crea una nuova figura
@@ -141,12 +137,22 @@ public class JobServiceImpl implements JobService {
 
             // Salva la figura per garantire un ID valido
             figura = figuraProfessionaleRepository.save(figura);
+
+            // Sincronizza la relazione bidirezionale
+            figura.getJobs().add(job);
             updatedFigure.add(figura);
         }
 
-        // Sostituisci la collezione esistente con quella aggiornata
-        job.getFigureProfessionali().clear();
-        job.getFigureProfessionali().addAll(updatedFigure);
+        // Sostituisci completamente la collezione figureProfessionali
+        job.getFigureProfessionali().clear(); // Rimuove tutte le associazioni esistenti
+        job.getFigureProfessionali().addAll(updatedFigure); // Aggiunge le nuove associazioni
+
+        // Forza l'inserimento nella tabella job_figura_professionale per le nuove figure
+        for (FiguraProfessionale figura : updatedFigure) {
+            if (!jobRepository.existsJobFiguraProfessionale(job.getId(), figura.getId())) {
+                jobRepository.insertJobFiguraProfessionale(job.getId(), figura.getId());
+            }
+        }
 
         // Salva l'aggiornamento
         Job updatedJob = jobRepository.save(job);

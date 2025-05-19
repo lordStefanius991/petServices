@@ -35,7 +35,6 @@ public class JobDto {
 
     String cliente; // Popolato dal microservizio gestione-commesse
 
-    @NotNull(message = "pm non può essere nullo")
     @Size(max = 255, message = "pm non può superare i 255 caratteri")
     String pm;
 
