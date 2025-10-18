@@ -1,0 +1,7 @@
+# ignora roba inutile, ma non il jar
+.git
+.gitignore
+.idea
+.vscode
+**/target/*
+!target/*.jar

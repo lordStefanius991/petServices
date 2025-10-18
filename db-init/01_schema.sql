@@ -1,0 +1,10 @@
+CREATE SCHEMA IF NOT EXISTS nservices;
+
+CREATE TABLE IF NOT EXISTS nservices.pet (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    species VARCHAR(20) NOT NULL,
+    age INTEGER,
+    owner_name VARCHAR(120),
+    created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
